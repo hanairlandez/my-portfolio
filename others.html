@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Others - hi.cxrdla</title>
+  <link rel="icon" type="image/png" href="images/logo1.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
+      document.documentElement.classList.add("veil-arriving");
+    }
+  </script>
+  <style>
+    html.veil-arriving #tab-veil {
+      display: block !important;
+      opacity: 1 !important;
+      background: #ffe8e8 !important;
+    }
+  </style>
+  <style>
+    /* Match .page-wrapper sheet attachment & surface */
+    .others-sheet {
+      border-top: 1px solid var(--border);
+      border-radius: 0 12px 0 0;
+      padding: 32px 36px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .others-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .others-heading {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .others-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .others-filter-btn {
+      background: #fff9fa;
+      color: var(--text);
+      border: 1.5px solid #f3c2d6;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .others-filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .others-filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--surface);
+    }
+
+    .others-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .others-empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      border: 1.5px dashed #f3c2d6;
+      border-radius: 14px;
+      background: #fff9fa;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .others-work-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #f3c2d6;
+      background: #fff9fa;
+      aspect-ratio: 4 / 5;
+      cursor: pointer;
+      will-change: transform, opacity;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+    }
+
+    .others-work-card:hover,
+    .others-work-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(213, 80, 119, 0.16);
+      outline: none;
+    }
+
+    .others-work-card.is-exiting {
+      opacity: 0;
+      transform: scale(0.94) translateY(8px);
+      pointer-events: none;
+    }
+
+    .others-work-card.is-entering {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+
+    .others-work-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Bottom-right corner category pill (shown only in All Categories) */
+    .others-corner-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      color: var(--accent);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(31, 29, 29, 0.08);
+      pointer-events: none;
+    }
+
+    .others-text-card {
+      width: 100%;
+      height: 100%;
+      padding: 18px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(160deg, #fff9fa 0%, #ffe8f0 100%);
+    }
+
+    .others-text-card-date {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .others-excerpt {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #ffffff;
+      text-align: justify;
+      margin: 8px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .others-hover-info {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(
+        to top,
+        rgba(31, 29, 29, 0.92) 0%,
+        rgba(31, 29, 29, 0.72) 60%,
+        rgba(31, 29, 29, 0.15) 100%
+      );
+      color: #ffffff;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .others-work-card:hover .others-hover-info,
+    .others-work-card:focus-visible .others-hover-info {
+      opacity: 1;
+    }
+
+    .others-hover-badge {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .others-work-title {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .others-work-date {
+      font-size: 0.84rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    /* Unified Modal / Lightbox + Reader */
+    .others-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 29, 29, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 2000;
+    }
+
+    .others-modal.is-open {
+      display: flex;
+    }
+
+    .others-modal-panel {
+      width: min(900px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      border: 2px solid #f3c2d6;
+      padding: 24px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .others-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .others-back-btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .others-back-btn:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .others-modal-meta {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .others-modal-title {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+      line-height: 1.3;
+    }
+
+    .others-rating-badge {
+      display: inline-block;
+      background: #ffe8f0;
+      color: var(--accent);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .others-modal-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff9fa;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .others-reader-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .others-reader-cover {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid #f3c2d6;
+      display: block;
+    }
+
+    .others-reader-copy p {
+      margin: 0 0 14px;
+      text-align: justify;
+      line-height: 1.7;
+    }
+
+    .essay-paragraph {
+      text-indent: 2em;
+      text-align: justify;
+      margin-bottom: 1rem;
+    }
+
+    /* Interactive Hover Loupe + Click-to-Expand Viewer */
+    .zoomable-media-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .zoomable-media-wrap.is-expanded {
+      cursor: zoom-out;
+    }
+
+    .others-modal-img.is-expanded {
+      max-height: none;
+      width: 100%;
+      cursor: zoom-out;
+    }
+
+    .others-reader-grid.has-expanded-cover {
+      grid-template-columns: 1fr;
+    }
+
+    .others-reader-grid.has-expanded-cover .others-reader-cover {
+      max-height: 75vh;
+      object-fit: contain;
+      background: #fff9fa;
+    }
+
+    .zoom-hint-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(31, 29, 29, 0.78);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+    }
+
+    .zoomable-media-wrap:hover .zoom-hint-pill {
+      opacity: 0;
+    }
+
+  .image-loupe {
+    position: absolute;
+    width: 240px;
+    height: 155px;
+    border-radius: 14px;
+    border: 2.5px solid var(--accent);
+    box-shadow:
+      0 12px 28px rgba(31, 29, 29, 0.34),
+      inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+    background-repeat: no-repeat;
+    background-color: #fff9fa;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 10;
+  }
+
+    .image-loupe.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    @media (max-width: 640px) {
+      .others-sheet {
+        padding: 24px 20px 28px;
+      }
+      .others-modal-panel {
+        padding: 20px;
+      }
+      .others-reader-grid {
+        grid-template-columns: 1fr;
+      }
+      .others-reader-cover {
+        max-width: 240px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="tab-veil" class="tab-veil" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <header class="folder-nav">
+      <nav class="folder-tabs" aria-label="Main Tabs">
+        <a href="index.html" class="folder-tab" data-tab="home">Home</a>
+        <a href="about.html" class="folder-tab" data-tab="about">About Me</a>
+        <a href="project.html" class="folder-tab" data-tab="projects">Projects</a>
+        <a href="others.html" class="folder-tab active" data-tab="others">Others</a>
+      </nav>
+
+      <div class="search-box" id="searchBox">
+        <button type="button" id="searchToggle" class="search-toggle" aria-label="Open search" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search..." aria-label="Search works" />
+      </div>
+    </header>
+
+    <main>
+      <section class="card-section others-sheet searchable">
+        <div class="others-top-row">
+          <h1 class="others-heading">Others</h1>
+
+          <div class="others-filter-bar" role="tablist" aria-label="Filter Others">
+            <button type="button" class="others-filter-btn active" data-category="All Categories">All Categories</button>
+            <button type="button" class="others-filter-btn" data-category="Art Works">Art Works</button>
+            <button type="button" class="others-filter-btn" data-category="Book Reviews">Book Reviews</button>
+            <button type="button" class="others-filter-btn" data-category="Essays">Essays</button>
+            <button type="button" class="others-filter-btn" data-category="Graphic Design">Graphic Design</button>
+          </div>
+        </div>
+
+        <div class="others-grid" id="othersGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="others-modal" id="othersModal" role="dialog" aria-modal="true" aria-labelledby="othersModalTitle">
+    <div class="others-modal-panel">
+      <div class="others-modal-top">
+        <button type="button" class="others-back-btn" id="othersBackBtn">&larr; Back</button>
+        <span class="others-modal-meta" id="othersModalMeta"></span>
+      </div>
+      <h2 class="others-modal-title" id="othersModalTitle"></h2>
+      <div id="othersModalRating"></div>
+      <div id="othersModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const othersEntries = [
+      {
+        id: "graphic-design-1",
+        category: "Graphic Design",
+        title: "A.Y. '25-'26 Graduation",
+        date: "March 2026",
+        image: "others/images/graduation.jpg"
+      },
+      {
+        id: "graphic-design-2",
+        category: "Graphic Design",
+        title: "Big 4 CETs",
+        date: "April 2026",
+        image: "others/images/Big4.jpg",
+        align: "top"
+      },
+      {
+        id: "art-works-1",
+        category: "Art Works",
+        title: "The Hiraeth (Personal Emblem)",
+        date: "December 2026",
+        image: "others/images/hiraeth.jpg"
+      },
+      {
+        id: "graphic-design-3",
+        category: "Graphic Design",
+        title: "End of 2026",
+        date: "December 2026",
+        image: "others/images/end.png"
+      },
+      {
+        id: "book-review-1",
+        category: "Book Reviews",
+        title: "Book Title",
+        date: "2026",
+        rating: "4.5 / 5",
+        image: "images/others/book-1.jpg",
+        text: "Paste your book review text here."
+      },
+      {
+        id: "essay-1",
+        category: "Essays",
+        title: "Conquering Minds, Not Lands; Silencing Thoughts, Not Mouths",
+        date: "August 2026",
+        image: "others/content/schoolbegins.png",
+        paragraphs: [
+          "The Filipino is not an American imitation. 15 years after American colonial rule, Renato Constantino wrote “The Miseducation of the Filipino,” an essay not directed to a substandard educational system, but rather to the confines of colonial superiority and mentality in the Philippines. In his essay, Constantino resonated how Filipinos were severely compelled—miseducated even—to abide by English and its “benevolent assimilation” as the primary means of education, instruction, and thought processes. Despite the American initiative to provide greater establishments of schools and a “pacified” educational system, Filipinos were educated by miseducation; we were deemed as mere colonial subjects to serve and not oppress, to cultivate and not question.",
+          "Constantino writes that American miseducation introduced aspects of “capturing minds,” where shifts of perspectives were being implemented to pacify and suppress Filipino resistance. Similar to what an average Filipino child in this generation would experience, I also grew up speaking and learning English as a first language. With all things considered, my upbringing was practically similar to those Filipinos under American rule who were evidently oblivious to their own identity and heritage—Being Filipino was a lost mystery to us all.",
+          "English became my cornerstone. Admittedly, the language mostly shaped my education in subtle yet apparent ways: I formed western academic biases, I influenced my livelihood standards to those from international countries, and I succumbed to the reality that I was somewhat inferior for being Filipino. For the longest time, I did not feel an ounce of shame of not knowing more of my own cultural identity and nationalistic views. Not until I realized that I was struggling to appreciate my own language and culture. That I was slowly harboring an American mind, and not a Filipino heart—merely as if I was an American in Filipino skin.",
+          "Centering English as my primary means of showcasing my identity drastically became a hurdle in trying to relate things in a more Filipino perspective. As stated in Constantino’s essay, nuances are hard to resonate when certain aspects in life are felt in one culture where another cannot simply grasp the meaning of. Despite the exasperations the English language poses, education is still on the line. Education was not meant to suppress but to liberate, enlighten, and empower individual minds. With that being said, education is a tool I will deliberately utilize to exercise my critical thinking and communication skills. In the end, education should be a right to all and a privilege to none.",
+          "Constantino was firm with his beliefs about the influence of English in shaping the minds of the next generations of Filipinos. If we only allow room for us to adhere to colonial influences, we lose our sense of identity—by being oblivious to our own culture and history, creating biases, neglecting the sense of community, and even depreciating the main purpose of education. Today’s Filipinos are not the same Filipinos from the past. This time, we are not educated by miseducation."
+        ]
+      },
+      {
+        id: "essay-2",
+        category: "Essays",
+        title: "Generative AI: I Know that I Know Nothing",
+        date: "September 2026",
+        image: "others/content/genai.png",
+        paragraphs: [
+          "AI mimics knowledge and hides in its illusion of confidence. In this day and age, Artificial Intelligence has evidently laid the groundwork for more sophisticated advancements in healthcare, robotics, manufacturing, and the like. However, AI has now shifted its provisions to posturing on literature and liberal arts: generating images and creating paragraphs without a moment’s notice—what is known as generative AI. It is as if while we humans create, all AI does in return is replicate. Although artificial intelligence is capable of imitating human endeavors, these models are innately confined to their very essence of serving as mere tools; generative AI knows that it knows nothing about being human.",
+          "When the surge of AI integration could not be left unnoticed, I felt compelled to utilize these Large Language Models (LLMs) to my advantage, mainly in the realm of my academics: insights, summarizations, and critiques. During which I realized an epiphany: AI models lack the innate desire of wanting to know. Ironically, we are not so different from how generative AI retains and learns from new information—it is through discovery, pattern recognition, correction, and inculcation. However, given the similarities, the differences seem more apparent: AI never questions information, but humans do. Humans never regard information simply as statistical probabilities, but AI models do.",
+          "Generative AI has also raised concerns on whether or not it should be employed in writing classes, considering that unwanted cases such as plagiarism, over-reliance, and loss of voice and critical depth will undoubtedly be a cause for concern. However, I would deem it necessary for students to learn how to use generative AI in the academe. Not with the intent of producing perfunctory works, but for students to realize that the true human process of learning and doing is never automatic, but dynamic. It is in AI’s nature to provide systematic measures to ensure that an objective has been achieved, and it is in our human nature to know what is right from wrong and what objectives are we prioritizing.",
+          "With the rise of generative AI, our society will also consequently advance alongside it. This will undoubtedly induce our routines, professions, and livelihoods to interact with AI even more. Given the progression and collaboration alongside AI, it is worth noting that our lived experiences and personal interpretations define what it means to be human; AI is incapable of discernment. Generative AI has created its knowledge base as a byproduct of what it receives but never what it questions. As human beings, in contrast, we are its intervention and critic.",
+          "Generative AI will undeniably remain in the progression of our society’s future endeavors. Whether desirable or not, AI will require human intervention and oversight. Artificial intelligence might adhere to its trained “knowledge”, however, human intelligence will remain multifarious; human intelligence was never a result of mimicry and automation. It is in human nature that we seek instinctively, learn dynamically, and express profoundly. At its core, AI can only do so much, but—as humans—we can always do much more."
+        ]
+      }
+    ];
+
+    const othersGrid = document.getElementById("othersGrid");
+    const othersFilterBtns = document.querySelectorAll(".others-filter-btn");
+    const othersModal = document.getElementById("othersModal");
+    const othersBackBtn = document.getElementById("othersBackBtn");
+    const othersModalTitle = document.getElementById("othersModalTitle");
+    const othersModalMeta = document.getElementById("othersModalMeta");
+    const othersModalRating = document.getElementById("othersModalRating");
+    const othersModalBody = document.getElementById("othersModalBody");
+    const othersSearchInput = document.getElementById("searchInput");
+
+    let selectedCategory = "All Categories";
+    let searchQuery = "";
+    let filterToken = 0;
+
+    function parseEntryDateValue(dateStr) {
+      if (!dateStr) return 0;
+      const trimmed = String(dateStr).trim();
+      const parsed = Date.parse(`${trimmed} 1`);
+      if (!Number.isNaN(parsed)) return parsed;
+      const yearOnly = Number(trimmed);
+      if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
+      return 0;
+    }
+
+    function getFilteredEntries() {
+      const q = searchQuery.trim().toLowerCase();
+      return othersEntries
+        .map((entry, originalIndex) => ({ entry, originalIndex }))
+        .filter(({ entry }) => {
+          const matchesCategory =
+            selectedCategory === "All Categories" || entry.category === selectedCategory;
+
+          if (!matchesCategory) return false;
+          if (!q) return true;
+
+          const bodyText = Array.isArray(entry.paragraphs)
+            ? entry.paragraphs.join(" ")
+            : (entry.text || "");
+
+          return (
+            entry.title.toLowerCase().includes(q) ||
+            entry.category.toLowerCase().includes(q) ||
+            entry.date.toLowerCase().includes(q) ||
+            bodyText.toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => {
+          const diff = parseEntryDateValue(b.entry.date) - parseEntryDateValue(a.entry.date);
+          return diff !== 0 ? diff : a.originalIndex - b.originalIndex;
+        })
+        .map(({ entry }) => entry);
+    }
+
+    function buildCardMarkup(entry) {
+      const showCornerCategory = selectedCategory === "All Categories";
+      const cornerBadgeMarkup = showCornerCategory
+        ? `<span class="others-corner-badge">${entry.category}</span>`
+        : "";
+
+      const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
+      const imgPositionStyle =
+        entry.align === "top" ? ' style="object-position: top center;"' : "";
+      const previewText = Array.isArray(entry.paragraphs)
+        ? entry.paragraphs[0]
+        : (entry.text || "");
+
+      if (isVisual || entry.image) {
+        return `
+          <article class="others-work-card" tabindex="0" data-id="${entry.id}" aria-label="${entry.title}, ${entry.date}">
+            ${cornerBadgeMarkup}
+            <img src="${entry.image}" alt="${entry.title}" loading="lazy"${imgPositionStyle} onerror="this.style.display='none';" />
+            <div class="others-hover-info">
+              <span class="others-hover-badge">${entry.category}</span>
+              <div class="others-work-title">${entry.title}</div>
+              <div class="others-work-date">${entry.date}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      return `
+        <article class="others-work-card" tabindex="0" data-id="${entry.id}" aria-label="${entry.title}, ${entry.date}">
+          ${cornerBadgeMarkup}
+          <div class="others-text-card">
+            <div class="others-text-card-date">${entry.date}</div>
+          </div>
+          <div class="others-hover-info">
+            <div class="others-work-title">${entry.title}</div>
+            <div class="others-work-date">${entry.date}</div>
+            <p class="others-excerpt">${previewText}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardEvents() {
+      othersGrid.querySelectorAll(".others-work-card").forEach((card) => {
+        card.addEventListener("click", () => openWorkModal(card.dataset.id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openWorkModal(card.dataset.id);
+          }
+        });
+      });
+    }
+
+    function renderEmptyState() {
+      const label = searchQuery.trim()
+        ? `No works found matching "${searchQuery.trim()}".`
+        : `No works added under ${selectedCategory} yet.`;
+      othersGrid.innerHTML = `<div class="others-empty-state">${label}</div>`;
+    }
+
+    function renderInitialGrid() {
+      const initial = getFilteredEntries();
+      if (!initial.length) {
+        renderEmptyState();
+        return;
+      }
+      othersGrid.innerHTML = initial.map(buildCardMarkup).join("");
+      bindCardEvents();
+    }
+
+    function transitionGrid() {
+      const currentToken = ++filterToken;
+      const nextEntries = getFilteredEntries();
+      const existingCards = Array.from(othersGrid.querySelectorAll(".others-work-card"));
+
+      existingCards.forEach((card) => card.classList.add("is-exiting"));
+
+      setTimeout(() => {
+        if (currentToken !== filterToken) return;
+
+        if (!nextEntries.length) {
+          renderEmptyState();
+          return;
+        }
+
+        othersGrid.innerHTML = nextEntries
+          .map((entry) => {
+            const temp = document.createElement("div");
+            temp.innerHTML = buildCardMarkup(entry).trim();
+            const cardEl = temp.firstElementChild;
+            cardEl.classList.add("is-entering");
+            return cardEl.outerHTML;
+          })
+          .join("");
+
+        bindCardEvents();
+
+        requestAnimationFrame(() => {
+          if (currentToken !== filterToken) return;
+          othersGrid.querySelectorAll(".others-work-card.is-entering").forEach((card) => {
+            card.classList.remove("is-entering");
+          });
+        });
+      }, 180);
+    }
+
+    function attachImageZoom(container, zoomFactor = 2.4) {
+      const wraps = container.querySelectorAll(".zoomable-media-wrap");
+      const isTouchOnly = window.matchMedia("(hover: none)").matches;
+
+      wraps.forEach((wrap) => {
+        const img = wrap.querySelector("img");
+        if (!img) return;
+
+        const loupe = document.createElement("div");
+        loupe.className = "image-loupe";
+        wrap.appendChild(loupe);
+
+        const hint = document.createElement("span");
+        hint.className = "zoom-hint-pill";
+        hint.textContent = isTouchOnly ? "Tap to expand" : "Hover to magnify · Click to expand";
+        wrap.appendChild(hint);
+
+      function updateLoupe(clientX, clientY) {
+        const rect = img.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const rawX = clientX - rect.left;
+        const rawY = clientY - rect.top;
+
+        if (rawX < 0 || rawY < 0 || rawX > rect.width || rawY > rect.height) {
+          loupe.classList.remove("is-visible");
+          return;
+        }
+
+        const loupeW = loupe.offsetWidth;
+        const loupeH = loupe.offsetHeight;
+        const halfW = loupeW / 2;
+        const halfH = loupeH / 2;
+
+        const x = Math.min(Math.max(rawX, halfW), Math.max(halfW, rect.width - halfW));
+        const y = Math.min(Math.max(rawY, halfH), Math.max(halfH, rect.height - halfH));
+
+        const bgW = rect.width * zoomFactor;
+        const bgH = rect.height * zoomFactor;
+        const bgX = -(rawX * zoomFactor - halfW);
+        const bgY = -(rawY * zoomFactor - halfH);
+
+        loupe.style.left = `${x}px`;
+        loupe.style.top = `${y}px`;
+        loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+        loupe.style.backgroundSize = `${bgW}px ${bgH}px`;
+        loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
+        loupe.classList.add("is-visible");
+      }
+
+        if (!isTouchOnly) {
+          wrap.addEventListener("mousemove", (e) => {
+            if (wrap.classList.contains("is-expanded")) {
+              loupe.classList.remove("is-visible");
+              return;
+            }
+            updateLoupe(e.clientX, e.clientY);
+          });
+
+          wrap.addEventListener("mouseleave", () => {
+            loupe.classList.remove("is-visible");
+          });
+        }
+
+        wrap.addEventListener("click", () => {
+          const expanded = wrap.classList.toggle("is-expanded");
+          img.classList.toggle("is-expanded", expanded);
+          const readerGrid = wrap.closest(".others-reader-grid");
+          if (readerGrid) {
+            readerGrid.classList.toggle("has-expanded-cover", expanded);
+          }
+          loupe.classList.remove("is-visible");
+          hint.textContent = expanded ? "Click to shrink" : (isTouchOnly ? "Tap to expand" : "Hover to magnify · Click to expand");
+        });
+      });
+    }
+
+    function openWorkModal(id) {
+      const entry = othersEntries.find((item) => item.id === id);
+      if (!entry) return;
+
+      othersModalTitle.textContent = entry.title;
+      othersModalMeta.textContent = `${entry.category} · ${entry.date}`;
+      othersModalRating.innerHTML = entry.rating
+        ? `<div class="others-rating-badge">Rating: ${entry.rating}</div>`
+        : "";
+
+      const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
+      if (isVisual) {
+        othersModalBody.innerHTML = `
+          <div class="zoomable-media-wrap">
+            <img class="others-modal-img" src="${entry.image}" alt="${entry.title}" onerror="this.closest('.zoomable-media-wrap').style.display='none';" />
+          </div>
+        `;
+      } else {
+        const isEssay = entry.category === "Essays";
+        const paraClass = isEssay ? ' class="essay-paragraph"' : "";
+        const copyMarkup = Array.isArray(entry.paragraphs)
+          ? entry.paragraphs.map((p) => `<p${paraClass}>${p}</p>`).join("")
+          : `<p${paraClass}>${entry.text || ""}</p>`;
+
+        if (entry.image) {
+          othersModalBody.innerHTML = `
+            <div class="others-reader-grid">
+              <div class="zoomable-media-wrap">
+                <img class="others-reader-cover" src="${entry.image}" alt="${entry.title}" onerror="this.closest('.zoomable-media-wrap').style.display='none';" />
+              </div>
+              <div class="others-reader-copy">
+                ${copyMarkup}
+              </div>
+            </div>
+          `;
+        } else {
+          othersModalBody.innerHTML = `
+            <div class="others-reader-copy">
+              ${copyMarkup}
+            </div>
+          `;
+        }
+      }
+
+      attachImageZoom(othersModalBody, 2.4);
+
+      othersModal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      othersBackBtn.focus();
+    }
+
+    function closeWorkModal() {
+      othersModal.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    othersFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.category === selectedCategory) return;
+        othersFilterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCategory = btn.dataset.category;
+        transitionGrid();
+      });
+    });
+
+    if (othersSearchInput) {
+      othersSearchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        transitionGrid();
+      });
+    }
+
+    othersBackBtn.addEventListener("click", closeWorkModal);
+    othersModal.addEventListener("click", (e) => {
+      if (e.target === othersModal) closeWorkModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && othersModal.classList.contains("is-open")) closeWorkModal();
+    });
+
+    renderInitialGrid();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

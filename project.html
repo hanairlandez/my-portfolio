@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects - hi.cxrdla</title>
+  <link rel="icon" type="image/png" href="images/logo1.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+  if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
+    document.documentElement.classList.add("veil-arriving");
+  }
+</script>
+<style>
+  html.veil-arriving #tab-veil {
+    display: block !important;
+    opacity: 1 !important;
+    background: #ffe8e8 !important;
+  }
+</style>
+  <style>
+    /* Match .page-wrapper sheet attachment & #fff4f4 surface */
+    .projects-sheet {
+      border-top: 1px solid var(--border);
+      border-radius: 0 12px 0 0;
+      padding: 32px 36px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .projects-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .projects-heading {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .projects-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .projects-filter-btn {
+      background: #fff9fa;
+      color: var(--text);
+      border: 1.5px solid #f3c2d6;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .projects-filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .projects-filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--surface);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #f3c2d6;
+      background: linear-gradient(165deg, #fff9fa 0%, #ffeef4 100%);
+      padding: 18px;
+      cursor: pointer;
+      will-change: transform, opacity;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+    }
+
+    .project-card:hover,
+    .project-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(213, 80, 119, 0.16);
+      outline: none;
+    }
+
+    .project-card.is-exiting {
+      opacity: 0;
+      transform: scale(0.94) translateY(8px);
+      pointer-events: none;
+    }
+
+    .project-card.is-entering {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+
+    .project-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .project-category-pill {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .project-card-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .project-card-thumb {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #f3c2d6;
+      display: block;
+    }
+
+    .project-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .project-card-summary {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .project-card-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .project-tool-chip {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    /* Case Study Modal */
+    .project-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 29, 29, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 2000;
+    }
+
+    .project-modal.is-open {
+      display: flex;
+    }
+
+    .project-modal-panel {
+      width: min(860px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      border: 2px solid #f3c2d6;
+      padding: 24px 28px;
+    }
+
+    .project-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .project-back-btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .project-back-btn:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .project-modal-meta {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .project-modal-title {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+    }
+
+    .project-modal-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff9fa;
+      border: 1.5px solid #f3c2d6;
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .project-modal-sections {
+      display: grid;
+      gap: 14px;
+    }
+
+    .project-modal-block h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .project-modal-block p {
+      margin: 0;
+      white-space: pre-line;
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    .project-modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f3c2d6;
+    }
+
+    .project-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--bg);
+      color: var(--surface);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .project-link-btn:hover {
+      background: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .projects-sheet {
+        padding: 24px 20px 28px;
+      }
+      .project-modal-panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="tab-veil" class="tab-veil" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <header class="folder-nav">
+      <nav class="folder-tabs" aria-label="Main Tabs">
+        <a href="index.html" class="folder-tab" data-tab="home">Home</a>
+        <a href="about.html" class="folder-tab" data-tab="about">About Me</a>
+        <a href="project.html" class="folder-tab active" data-tab="projects">Projects</a>
+        <a href="others.html" class="folder-tab" data-tab="others">Others</a>
+      </nav>
+
+      <div class="search-box" id="searchBox">
+        <button type="button" id="searchToggle" class="search-toggle" aria-label="Open search" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search..." aria-label="Search projects" />
+      </div>
+    </header>
+
+    <main>
+      <section class="card-section projects-sheet searchable">
+        <div class="projects-top-row">
+          <h1 class="projects-heading">Projects</h1>
+
+          <div class="projects-filter-bar" role="tablist" aria-label="Filter Projects">
+            <button type="button" class="projects-filter-btn active" data-category="All Categories">All Categories</button>
+            <button type="button" class="projects-filter-btn" data-category="Data Analytics">Data Analytics</button>
+            <button type="button" class="projects-filter-btn" data-category="Machine Learning">Machine Learning</button>
+            <button type="button" class="projects-filter-btn" data-category="Data Visualization">Data Visualization</button>
+            <button type="button" class="projects-filter-btn" data-category="Business Intelligence">Business Intelligence</button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="project-modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="project-modal-panel">
+      <div class="project-modal-top">
+        <button type="button" class="project-back-btn" id="projectBackBtn">&larr; Back</button>
+        <span class="project-modal-meta" id="projectModalMeta"></span>
+      </div>
+      <h2 class="project-modal-title" id="projectModalTitle"></h2>
+      <div id="projectModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const projectEntries = [
+      {
+        id: "da-1",
+        category: "Data Analytics",
+        title: "Exploratory Analysis Project",
+        date: "2026",
+        image: "",
+        tools: ["Python", "Pandas", "Excel"],
+        summary: "summary",
+        overview: "overview",
+        takeaways: "takeaways",
+        link: ""
+      },
+      {
+        id: "ml-1",
+        category: "Machine Learning",
+        title: "Predictive Modeling Project",
+        date: "2026",
+        image: "",
+        tools: ["Python", "Scikit-Learn"],
+        summary: "summary",
+        overview: "overview",
+        takeaways: "takeaways",
+        link: ""
+      },
+      {
+        id: "dv-1",
+        category: "Data Visualization",
+        title: "Data Storytelling Visual",
+        date: "2025",
+        image: "",
+        tools: ["Data Viz", "Charting"],
+        summary: "summary",
+        overview: "overview",
+        takeaways: "takeaways",
+        link: ""
+      },
+      {
+        id: "bi-1",
+        category: "Business Intelligence",
+        title: "KPI & Operations Dashboard",
+        date: "2026",
+        image: "",
+        tools: ["Excel", "KPI Tracking"],
+        summary: "summary",
+        overview: "overview",
+        takeaways: "takeaways",
+        link: ""
+      }
+    ];
+
+    const projectsGrid = document.getElementById("projectsGrid");
+    const projectFilterBtns = document.querySelectorAll(".projects-filter-btn");
+    const projectModal = document.getElementById("projectModal");
+    const projectBackBtn = document.getElementById("projectBackBtn");
+    const projectModalTitle = document.getElementById("projectModalTitle");
+    const projectModalMeta = document.getElementById("projectModalMeta");
+    const projectModalBody = document.getElementById("projectModalBody");
+
+    let selectedCategory = "All Categories";
+    let filterToken = 0;
+
+    function buildProjectCard(entry) {
+      const thumbHtml = entry.image
+        ? `<img class="project-card-thumb" src="${entry.image}" alt="${entry.title}" />`
+        : "";
+      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+        ? `<div class="project-card-tools">${entry.tools.map((t) => `<span class="project-tool-chip">${t}</span>`).join("")}</div>`
+        : "";
+
+      return `
+        <article class="project-card" tabindex="0" data-id="${entry.id}" aria-label="${entry.title}, ${entry.date}">
+          <div>
+            <div class="project-card-top">
+              <span class="project-category-pill">${entry.category}</span>
+              <span class="project-card-date">${entry.date}</span>
+            </div>
+            ${thumbHtml}
+            <h2 class="project-card-title" style="margin-top: 10px;">${entry.title}</h2>
+            <p class="project-card-summary" style="margin-top: 6px;">${entry.summary}</p>
+          </div>
+          ${toolsHtml}
+        </article>
+      `;
+    }
+
+    function bindProjectCardEvents() {
+      projectsGrid.querySelectorAll(".project-card").forEach((card) => {
+        card.addEventListener("click", () => openProjectModal(card.dataset.id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openProjectModal(card.dataset.id);
+          }
+        });
+      });
+    }
+
+    function renderInitialProjects() {
+      projectsGrid.innerHTML = projectEntries.map(buildProjectCard).join("");
+      bindProjectCardEvents();
+    }
+
+    function transitionProjectCategory(nextCategory) {
+      const currentToken = ++filterToken;
+      selectedCategory = nextCategory;
+
+      const matchingIds = new Set(
+        (nextCategory === "All Categories"
+          ? projectEntries
+          : projectEntries.filter((e) => e.category === nextCategory)
+        ).map((e) => e.id)
+      );
+
+      const existingCards = Array.from(projectsGrid.querySelectorAll(".project-card"));
+
+      const firstRects = new Map();
+      existingCards.forEach((card) => {
+        if (matchingIds.has(card.dataset.id)) {
+          firstRects.set(card.dataset.id, card.getBoundingClientRect());
+        } else {
+          card.classList.add("is-exiting");
+        }
+      });
+
+      setTimeout(() => {
+        if (currentToken !== filterToken) return;
+
+        const nextEntries = projectEntries.filter((e) => matchingIds.has(e.id));
+        const existingMap = new Map(existingCards.map((c) => [c.dataset.id, c]));
+
+        const fragment = document.createDocumentFragment();
+        const newlyAdded = [];
+
+        nextEntries.forEach((entry) => {
+          let card = existingMap.get(entry.id);
+          if (card) {
+            card.classList.remove("is-exiting", "is-entering");
+          } else {
+            const temp = document.createElement("div");
+            temp.innerHTML = buildProjectCard(entry).trim();
+            card = temp.firstElementChild;
+            card.classList.add("is-entering");
+            newlyAdded.push(card);
+          }
+          fragment.appendChild(card);
+        });
+
+        projectsGrid.innerHTML = "";
+        projectsGrid.appendChild(fragment);
+        bindProjectCardEvents();
+
+        requestAnimationFrame(() => {
+          if (currentToken !== filterToken) return;
+
+          projectsGrid.querySelectorAll(".project-card").forEach((card) => {
+            const id = card.dataset.id;
+            const prevRect = firstRects.get(id);
+            if (prevRect) {
+              const nextRect = card.getBoundingClientRect();
+              const dx = prevRect.left - nextRect.left;
+              const dy = prevRect.top - nextRect.top;
+
+              if (dx !== 0 || dy !== 0) {
+                card.style.transition = "none";
+                card.style.transform = `translate(${dx}px, ${dy}px)`;
+
+                requestAnimationFrame(() => {
+                  card.style.transition = "";
+                  card.style.transform = "";
+                });
+              }
+            }
+          });
+
+          requestAnimationFrame(() => {
+            newlyAdded.forEach((card) => card.classList.remove("is-entering"));
+          });
+        });
+      }, 180);
+    }
+
+    function openProjectModal(id) {
+      const entry = projectEntries.find((item) => item.id === id);
+      if (!entry) return;
+
+      projectModalTitle.textContent = entry.title;
+      projectModalMeta.textContent = `${entry.category} · ${entry.date}`;
+
+      const imgHtml = entry.image
+        ? `<img class="project-modal-img" src="${entry.image}" alt="${entry.title}" />`
+        : "";
+
+      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+        ? `<div class="project-card-tools">${entry.tools.map((t) => `<span class="project-tool-chip">${t}</span>`).join("")}</div>`
+        : `<span></span>`;
+
+      const linkHtml = entry.link
+        ? `<a class="project-link-btn" href="${entry.link}" target="_blank" rel="noopener noreferrer">View Project &rarr;</a>`
+        : "";
+
+      projectModalBody.innerHTML = `
+        ${imgHtml}
+        <div class="project-modal-sections">
+          <div class="project-modal-block">
+            <h3>Overview &amp; Approach</h3>
+            <p>${entry.overview || entry.summary || ""}</p>
+          </div>
+          <div class="project-modal-block">
+            <h3>Key Takeaways</h3>
+            <p>${entry.takeaways || ""}</p>
+          </div>
+        </div>
+        <div class="project-modal-footer">
+          ${toolsHtml}
+          ${linkHtml}
+        </div>
+      `;
+
+      projectModal.classList.add("is-open");
+      projectBackBtn.focus();
+    }
+
+    function closeProjectModal() {
+      projectModal.classList.remove("is-open");
+    }
+
+    projectFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.category === selectedCategory) return;
+        projectFilterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        transitionProjectCategory(btn.dataset.category);
+      });
+    });
+
+    projectBackBtn.addEventListener("click", closeProjectModal);
+    projectModal.addEventListener("click", (e) => {
+      if (e.target === projectModal) closeProjectModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && projectModal.classList.contains("is-open")) closeProjectModal();
+    });
+
+    renderInitialProjects();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

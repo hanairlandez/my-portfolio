@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/logo1.png" />
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hi.cxrdla</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Clean modern font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+  if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
+    document.documentElement.classList.add("veil-arriving");
+  }
+</script>
+<style>
+  html.veil-arriving #tab-veil {
+    display: block !important;
+    opacity: 1 !important;
+    background: #ffe8e8 !important;
+  }
+</style>
+
+  <style>
+    /* Centered "View More" link footer for Projects & Others */
+    .centered-view-more-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .view-more-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent, #d55077);
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #f3c2d6;
+      background: #fff9fa;
+      overflow: hidden;
+      z-index: 1;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .view-more-link::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, #ff9ebb 0%, #f4729b 50%, #e15282 100%);
+      opacity: 0;
+      z-index: -1;
+      transition: opacity 0.25s ease;
+    }
+
+    .view-more-link:hover,
+    .view-more-link:focus-visible {
+      color: #ffffff;
+      border-color: #e15282;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(225, 82, 130, 0.28);
+      outline: none;
+    }
+
+    .view-more-link:hover::before,
+    .view-more-link:focus-visible::before {
+      opacity: 1;
+    }
+
+    /* 2x2 grid for Recent Projects on Home */
+    .recent-2x2-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .recent-2x2-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 4x1 row for Recent Others on Home */
+    .recent-4x1-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .recent-4x1-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .recent-4x1-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Project card matching project.html */
+    .home-project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #f3c2d6;
+      background: linear-gradient(165deg, #fff9fa 0%, #ffeef4 100%);
+      padding: 18px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .home-project-card:hover,
+    .home-project-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(213, 80, 119, 0.16);
+      outline: none;
+    }
+
+    .home-project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .home-category-pill {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .home-card-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .home-project-thumb {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #f3c2d6;
+      display: block;
+    }
+
+    .home-project-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin: 10px 0 0;
+    }
+
+    .home-project-summary {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 6px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .home-project-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .home-tool-chip {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    /* Others card matching others.html */
+    .home-other-card {
+      position: relative;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #f3c2d6;
+      background: #fff9fa;
+      aspect-ratio: 4 / 5;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .home-other-card:hover,
+    .home-other-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(213, 80, 119, 0.16);
+      outline: none;
+    }
+
+    .home-other-card img.home-other-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .home-other-corner-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      color: var(--accent);
+      border: 1px solid #f3c2d6;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(31, 29, 29, 0.08);
+      pointer-events: none;
+    }
+
+    .home-other-text-surface {
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(160deg, #fff9fa 0%, #ffe8f0 100%);
+    }
+
+    .home-other-text-date {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Hover / Focus overlay showing what the work is about */
+    .home-hover-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 12px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(
+        to top,
+        rgba(31, 29, 29, 0.94) 0%,
+        rgba(31, 29, 29, 0.78) 65%,
+        rgba(31, 29, 29, 0.18) 100%
+      );
+      color: #ffffff;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .home-project-card:hover .home-hover-overlay,
+    .home-project-card:focus-visible .home-hover-overlay,
+    .home-other-card:hover .home-hover-overlay,
+    .home-other-card:focus-visible .home-hover-overlay {
+      opacity: 1;
+    }
+
+    .home-hover-badge {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .home-hover-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+
+    .home-hover-meta {
+      font-size: 0.76rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .home-hover-desc {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #ffffff;
+      text-align: justify;
+      margin: 6px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading-screen" class="loader-overlay">
+    <canvas id="logo-scatter-canvas"></canvas>
+  </div>
+  <div id="tab-veil" class="tab-veil" aria-hidden="true"></div>
+
+  <main class="page-wrapper">
+    <!-- TOP FOLDER TABS + SEARCH BAR -->
+    <header class="folder-nav">
+      <nav class="folder-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="folder-tab active" data-tab="home">Home</a>
+        <a href="about.html" class="folder-tab" data-tab="about-me">About Me</a>
+        <a href="project.html" class="folder-tab" data-tab="project">Projects</a>
+        <a href="others.html" class="folder-tab" data-tab="others">Others</a>
+      </nav>
+
+      <div class="search-box" id="searchBox">
+        <button type="button" id="searchToggle" class="search-toggle" aria-label="Open search" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search..." aria-label="Search portfolio" />
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="card-section hero-section searchable">
+      <div class="banner">
+        <img src="images/banner.gif" alt="Landscape banner" />
+      </div>
+
+      <div class="profile-row">
+        <div class="avatar-wrapper">
+          <img src="images/hana.png" alt="Hana Cordelia Irlandez" class="avatar-img" />
+          <img src="images/sakura.png" alt="Sakura badge" class="sakura-badge" onerror="this.style.display='none'" />
+          <div class="pixel-note" role="status" aria-label="Status note">
+            <span> OMG I'll be 20 in the big 2027?</span>
+          </div>
+        </div>
+
+        <div class="profile-details">
+          <h1>Hana Cordelia Irlandez</h1>
+          <p class="role">Student &amp; Aspiring Data Scientist</p>
+          <p class="location">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Taguig City
+          </p>
+        </div>
+
+        <div class="profile-actions">
+          <div class="social-links">
+            <a
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=hana.irlandez@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Gmail"
+              class="icon-btn"
+              title="Compose email in Gmail"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </a>
+
+            <a href="https://www.facebook.com/hana.irlandez" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="icon-btn" title="Facebook">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+
+            <a href="https://www.instagram.com/hi.cxrdla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="icon-btn" title="Instagram">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+
+            <a href="https://www.linkedin.com/in/hana-cordelia-174049376/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="icon-btn" title="LinkedIn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT ME SECTION -->
+    <section id="about" class="card-section content-section grid-bg searchable">
+      <span class="eyebrow">ABOUT ME</span>
+      <h2 class="about-headline">
+        Hi! I'm Hana/Cordelia — I put my heart into uncovering the significance in every dataset, ensuring the 
+        <mark class="highlight">statistics bloom into stories.</mark>
+        Take a look at what I can offer!
+      </h2>
+      <p class="muted-note">Currently a BS Stat student at UP Diliman</p>
+      <div class="section-footer">
+        <a href="about.html" class="continue-btn">Get to Know Me &rarr;</a>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION (2x2 MOST RECENT) -->
+    <section id="projects" class="card-section content-section searchable">
+      <span class="eyebrow">PROJECTS</span>
+      <div class="recent-2x2-grid" id="homeProjectsGrid"></div>
+      <div class="centered-view-more-footer">
+        <a href="project.html" class="view-more-link" data-transition-href="project.html">View More</a>
+      </div>
+    </section>
+
+    <!-- OTHERS SECTION (4x1 MOST RECENT) -->
+    <section id="others" class="card-section content-section searchable">
+      <span class="eyebrow">OTHERS</span>
+      <div class="recent-4x1-grid" id="homeOthersGrid"></div>
+      <div class="centered-view-more-footer">
+        <a href="others.html" class="view-more-link" data-transition-href="others.html">View More</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function parseEntryDateValue(dateStr) {
+      if (!dateStr) return 0;
+      const trimmed = String(dateStr).trim();
+      const parsed = Date.parse(`${trimmed} 1`);
+      if (!Number.isNaN(parsed)) return parsed;
+      const yearOnly = Number(trimmed);
+      if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
+      return 0;
+    }
+
+    function getMostRecentFour(items) {
+      return items
+        .map((item, idx) => ({ item, idx }))
+        .sort((a, b) => {
+          const diff = parseEntryDateValue(b.item.date) - parseEntryDateValue(a.item.date);
+          return diff !== 0 ? diff : a.idx - b.idx;
+        })
+        .slice(0, 4)
+        .map(({ item }) => item);
+    }
+
+    function extractArrayFromHtml(htmlText, variableNames) {
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+      const scripts = Array.from(doc.querySelectorAll("script"));
+
+      for (const name of variableNames) {
+        const pattern = new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*(\\[[\\s\\S]*?\\]);`);
+        for (const script of scripts) {
+          const match = script.textContent.match(pattern);
+          if (match) {
+            try {
+              return new Function(`return (${match[1]});`)();
+            } catch (err) {
+              console.warn(`Could not parse ${name}:`, err);
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildProjectCard(entry) {
+      const href = entry.id ? `project.html#${encodeURIComponent(entry.id)}` : "project.html";
+      const aboutText = entry.overview || entry.summary || entry.takeaways || "";
+      const thumbHtml = entry.image
+        ? `<img class="home-project-thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.display='none';" />`
+        : "";
+      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+        ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
+        : "";
+
+      return `
+        <a class="home-project-card" href="${href}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+          <div>
+            <div class="home-project-top">
+              <span class="home-category-pill">${escapeHtml(entry.category || "Project")}</span>
+              <span class="home-card-date">${escapeHtml(entry.date || "")}</span>
+            </div>
+            ${thumbHtml}
+            <h3 class="home-project-title">${escapeHtml(entry.title || "Untitled")}</h3>
+            <p class="home-project-summary">${escapeHtml(entry.summary || "")}</p>
+          </div>
+          ${toolsHtml}
+          <div class="home-hover-overlay" aria-hidden="true">
+            <span class="home-hover-badge">${escapeHtml(entry.category || "Project")}</span>
+            <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
+            <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
+            ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
+          </div>
+        </a>
+      `;
+    }
+
+    function buildOtherCard(entry) {
+      const href = entry.id ? `others.html#${encodeURIComponent(entry.id)}` : "others.html";
+      const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
+      const imgAlign = entry.align === "top" ? ' style="object-position: top center;"' : "";
+      const aboutText = Array.isArray(entry.paragraphs)
+        ? entry.paragraphs[0]
+        : (entry.text || entry.summary || (isVisual ? `${entry.category} piece created in ${entry.date || "2026"}. Click to view full work.` : ""));
+
+      const surfaceHtml = (isVisual || entry.image)
+        ? `<img class="home-other-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy"${imgAlign} onerror="this.style.display='none';" />`
+        : `<div class="home-other-text-surface"><span class="home-other-text-date">${escapeHtml(entry.date || "")}</span></div>`;
+
+      return `
+        <a class="home-other-card" href="${href}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+          <span class="home-other-corner-badge">${escapeHtml(entry.category || "Others")}</span>
+          ${surfaceHtml}
+          <div class="home-hover-overlay" aria-hidden="true">
+            <span class="home-hover-badge">${escapeHtml(entry.category || "Others")}</span>
+            <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
+            <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
+            ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
+          </div>
+        </a>
+      `;
+    }
+
+    async function hydrateHomeRecentGrid({ pageUrl, containerId, variableNames, cardBuilder }) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      try {
+        const res = await fetch(pageUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${pageUrl}`);
+        const htmlText = await res.text();
+        const entries = extractArrayFromHtml(htmlText, variableNames);
+
+        if (Array.isArray(entries) && entries.length) {
+          const topFour = getMostRecentFour(entries);
+          container.innerHTML = topFour.map(cardBuilder).join("");
+        }
+      } catch (err) {
+        console.warn(`Unable to load recent items from ${pageUrl}:`, err);
+      }
+    }
+
+    hydrateHomeRecentGrid({
+      pageUrl: "project.html",
+      containerId: "homeProjectsGrid",
+      variableNames: ["projectEntries"],
+      cardBuilder: buildProjectCard
+    });
+
+    hydrateHomeRecentGrid({
+      pageUrl: "others.html",
+      containerId: "homeOthersGrid",
+      variableNames: ["othersEntries"],
+      cardBuilder: buildOtherCard
+    });
+
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

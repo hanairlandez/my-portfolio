@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Me &amp; CV — Hana Cordelia Irlandez</title>
+  <link rel="icon" type="image/png" href="images/logo1.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+  if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
+    document.documentElement.classList.add("veil-arriving");
+  }
+</script>
+<style>
+  html.veil-arriving #tab-veil {
+    display: block !important;
+    opacity: 1 !important;
+    background: #ffe8e8 !important;
+  }
+</style>
+</head>
+<body>
+
+<div id="tab-veil" class="tab-veil" aria-hidden="true"></div>
+
+  <main class="page-wrapper">
+    <!-- TOP FOLDER TABS + SEARCH BAR -->
+    <header class="folder-nav">
+      <nav class="folder-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="folder-tab" data-tab="home">Home</a>
+        <a href="about.html" class="folder-tab active" data-tab="about">About Me</a>
+        <a href="project.html" class="folder-tab" data-tab="projects">Projects</a>
+        <a href="index.html#others" class="folder-tab" data-tab="others">Others</a>
+      </nav>
+
+      <div class="search-box" id="searchBox">
+        <button type="button" id="searchToggle" class="search-toggle" aria-label="Open search" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search CV..." aria-label="Search CV" />
+      </div>
+    </header>
+
+    <!-- ABOUT ME: PHOTO + SUMMARY SIDE BY SIDE -->
+<section class="card-section about-hero searchable">
+      <div class="about-split">
+        <div class="about-photo-box">
+          <img src="images/hana-about.jpg" alt="Hana Cordelia Irlandez portrait" class="about-photo" />
+        </div>
+
+        <div class="about-bio">
+          <span class="eyebrow">ABOUT ME</span>
+          <h1>Hana Cordelia Irlandez</h1>
+          <p class="about-summary">
+           Hana here! I find real meaning in tackling complex datasets and scientific inquiries while uncovering the stories behind the numbers until they bloom into clear, engaging insights. At the heart of it all, I aspire to turn chaos into clarity.
+          </p>
+
+          <div class="about-skills-top">
+            <span class="eyebrow">SKILLS &amp; TOOLS</span>
+            <div class="cv-tags">
+              <span class="cv-tag">Statistics &amp; Analytics</span>
+              <span class="cv-tag">Research &amp; Inquiry</span>
+              <span class="cv-tag">Multimedia Arts</span>
+              <span class="cv-tag">Python &amp; R</span>
+              <span class="cv-tag">Journalism</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRICULUM VITAE (CV) -->
+    <section class="card-section cv-section searchable">
+      <div class="cv-block">
+        <span class="eyebrow">EDUCATION</span>
+        <div class="cv-entry">
+          <div class="cv-entry-header">
+            <h3>Higher Education-College | BS Statistics</h3>
+            <span class="cv-date">2026 — Present</span>
+          </div>
+          <p class="cv-sub">University of the Philippines - Diliman</p>
+          <ul class="cv-list">
+          <li>DOST-SEI Undergraduate Scholarship Awardee</li>
+          <li>Building foundations in statistical theory, probability, and data analysis</li>
+        </ul>
+<br>
+        </div>
+          <div class="cv-entry">
+            <div class="cv-entry-header">
+              <h3>Senior High School–Upper Secondary Education | STEM</h3>
+              <span class="cv-date">2024–2026</span>
+            </div>
+            <p class="cv-sub">Sen. Renato "Compañero" Cayetano Memorial Science and Technology High School</p>
+            <ul class="cv-list">
+              <li>Overall High Honors — Grade 11 (A.Y. 2024–2025) &amp; Grade 12, 1st Sem (A.Y. 2025–2026)</li>
+              <li>Top 5 Batch Rank — 5th/244 (Grade 11) &amp; 5th/241 (Grade 12)</li>
+              <li>City of Taguig Top 10 Batch Awardee (A.Y. 2025–2026)</li>
+              <li>Medals of Excellence — Hon. Jorge Daniel S. Bocobo &amp; Cong. Ricardo Cruz (A.Y. 2025–2026)</li>
+              <li>University of the East Scholarship Awardee (A.Y. 2025–2026)</li>
+              <li>Research &amp; Writing — Physical Science Researcher &amp; Science &amp; Technology Writer (A.Y. 2025–2026)</li>
+              <li>Organizations — Robotics, Science, and Library Club Member (A.Y. 2024–2025)</li>
+            </ul>
+            <br>
+          </div>
+                    <div class="cv-entry">
+            <div class="cv-entry-header">
+              <h3>Junior High School–Lower Secondary Education</h3>
+              <span class="cv-date">2020–2024</span>
+            </div>
+            <p class="cv-sub">Tibagan High School</p>
+            <ul class="cv-list">
+              <li>Batch Topnotcher (Rank 1) &amp; Completed with Overall High Honors — Grade 10 (A.Y. 2023–2024)</li>
+              <li>Subject Excellence Awards — Best in Math, Science, English, and MAPEH (A.Y. 2023–2024)</li>
+              <li>Major Awards — Sen. Pia S. Cayetano Academic Excellence Awardee &amp; City of Taguig Top 10 Batch Awardee (May 31, 2024)</li>
+              <li>Community Recognition — Parangal Para Sa Natatanging Mag-aaral ng Barangay East Rembo Awardee (Grades 7–10)</li>
+            </ul>
+            <br>
+          </div>
+                  <div class="cv-entry">
+          <div class="cv-entry-header">
+            <h3>Elementary Education</h3>
+            <span class="cv-date">2014–2020</span>
+          </div>
+          <p class="cv-sub">God's Gift Learning School of Makati of Zone 11, Inc.</p>
+          <ul class="cv-list">
+            <li>Graduated as Class Valedictorian (A.Y. 2019–2020)</li>
+            <li>2020 Gawad Kabataan Finalist — Rizal Chapter Red Cross, Youth Junior Red Cross Category</li>
+            <li>Writing &amp; Spelling — Essay Writing (English) &amp; Paligsahan ng Palatitikan Champion (A.Y. 2019)</li>
+            <li>Math Competitions — Metrobank MTAP Challenge Participant (2020), Eye Level Math Olympiad Participant (2018 &amp; 2019), and Mathematics Trainers' Guild Completer (A.Y. 2016–2017)</li>
+          </ul>
+        </div>
+      </div>
+    <!-- BLOCK 1: LEADERSHIP & ORGANIZATIONS -->
+<div class="cv-block">
+  <h2 class="cv-heading">LEADERSHIP &amp; ORGANIZATIONS</h2>
+
+  <div class="cv-entry">
+    <div class="cv-entry-header">
+      <h3>Editorial &amp; Student Leadership</h3>
+      <span class="cv-date">2020–2024</span>
+    </div>
+    <p class="cv-sub">The Masonry (Tibagan High School) &amp; Class Governance</p>
+    <ul class="cv-list">
+      <li>Editor-in-Chief, The Masonry official English publication (A.Y. 2023–2024) — shifted to social media publishing, set a weekly article posting cycle, and led editorial feedback meetings</li>
+      <li>Managing Editor (A.Y. 2022–2023), Homeroom Vice President (A.Y. 2021–2022), and Homeroom Secretary (A.Y. 2020–2021)</li>
+    </ul>
+  </div>
+
+  <div class="cv-entry">
+    <div class="cv-entry-header">
+      <h3>Data Science, Clubs &amp; Community</h3>
+      <span class="cv-date">2020–Present</span>
+    </div>
+    <p class="cv-sub">UP Data Science Society, School Orgs &amp; DOST Immersion</p>
+    <ul class="cv-list">
+      <li>Associate Member, UP Data Science Society (A.Y. 2026–Present)</li>
+      <li>Work Immersion Award with DOST-Central Office; Homeroom Class Auditor (A.Y. 2025–2026)</li>
+      <li>Collaborated with SSLG, school clubs, and departments; Science Club researcher &amp; Creatives Committee; ERAS Enlightened Committee for National Reading Month</li>
+    </ul>
+  </div>
+</div>
+
+<!-- BLOCK 2: COMMUNICATION, JOURNALISM & DATA SKILLS -->
+<div class="cv-block">
+  <h2 class="cv-heading">COMMUNICATION, JOURNALISM &amp; TECHNICAL SKILLS</h2>
+
+  <div class="cv-entry">
+    <div class="cv-entry-header">
+      <h3>Hosting, Journalism &amp; Public Speaking</h3>
+      <span class="cv-date">2022–2026</span>
+    </div>
+    <p class="cv-sub">Events, Writing &amp; Competitions</p>
+    <ul class="cv-list">
+      <li>Hosted the Philippine Data Science Challenge 2026 (UP Data Science Society, A.Y. 2026–2027) and a News &amp; Feature Writing seminar workshop</li>
+      <li>Outstanding Performance in Communication Arts – English (A.Y. 2025–2026); Science Editor &amp; DSPC Sci-Tech Writer (A.Y. 2025)</li>
+      <li>Literary Quiz Bee Champion; speaker representative for Singapore at Tibagan High School MUN (A.Y. 2022–2023) on Singapore's plastic crisis</li>
+    </ul>
+  </div>
+
+  <div class="cv-entry">
+    <div class="cv-entry-header">
+      <h3>Data Analysis, Coding &amp; Media Tools</h3>
+      <span class="cv-date">2025–Present</span>
+    </div>
+    <p class="cv-sub">Storytelling, Programming &amp; Design</p>
+    <ul class="cv-list">
+      <li>National Statistics Month Data Storytelling — Division Champion &amp; Regional 2nd Place (A.Y. 2025); SEC Investor Protection Week seminar attendee</li>
+      <li>Foundational Python, HTML, CSS &amp; JavaScript, and Excel; Adobe InDesign, Canva, WordPress, Vegas Pro 18 &amp; CapCut</li>
+    </ul>
+  </div>
+</div>
+
+<!-- BLOCK 3: RESEARCH & COMPETITIONS -->
+<div class="cv-block">
+  <h2 class="cv-heading">RESEARCH &amp; ACADEMIC COMPETITIONS</h2>
+
+  <div class="cv-entry">
+    <div class="cv-entry-header">
+      <h3>STEM Research, Robotics &amp; Quiz Bees</h3>
+      <span class="cv-date">2020–2026</span>
+    </div>
+    <p class="cv-sub">Research &amp; Contests</p>
+    <ul class="cv-list">
+      <li>Physical Science Researcher, Award for Research &amp; Outstanding Performance in Science (A.Y. 2025–2026); Division Sci-Tech Fair Physical Science Best Poster (A.Y. 2025)</li>
+      <li>3rd Place, 500g Sumo Autonomous Robotics (A.Y. 2025); 21st National Science Quest &amp; TINKR ICT Research participant; Grade 11 Battle of the Brains Champion (A.Y. 2024)</li>
+      <li>Science Month Quiz Bee Champion (A.Y. 2020–2021) &amp; 1st Runner-Up (A.Y. 2022–2023); Top Performing Student in Science (A.Y. 2022–2023)</li>
+    </ul>
+  </div>
+</div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
