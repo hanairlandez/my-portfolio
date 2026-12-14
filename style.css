@@ -39,7 +39,7 @@ body .continue-btn:hover {
 .loader-overlay {
   position: fixed;
   inset: 0;
-  background-color: transparent;
+  background-color: #ffe8e8;
   z-index: 9999;
   pointer-events: all;
 }
@@ -340,11 +340,30 @@ body {
   transform: translateY(-1px);
 }
 
-@media (max-width: 820px) {
-  .profile-actions {
-    width: 100%;
-    justify-content: center;
-    margin-top: 4px;
+@media (max-width: 640px) {
+  html {
+    zoom: 0.9;
+  }
+
+  .folder-tab {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .profile-details h1 {
+    font-size: 1.45rem;
+  }
+
+  .about-headline {
+    font-size: 1.35rem;
+  }
+
+  .pixel-note {
+    top: -28px;
+    right: -105px;
+    max-width: 135px;
+    font-size: 0.9rem;
+    padding: 5px 10px;
   }
 }
 

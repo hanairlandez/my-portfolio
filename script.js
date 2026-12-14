@@ -4,7 +4,10 @@ const searchToggle = document.getElementById("searchToggle");
 const searchInput = document.getElementById("searchInput");
 const sections = document.querySelectorAll(".searchable");
 
+
+
 (() => {
+  
   const canvas = document.getElementById("logo-scatter-canvas");
   const overlay = document.getElementById("loading-screen");
   if (!canvas || !overlay) return;
@@ -119,7 +122,7 @@ const sections = document.querySelectorAll(".searchable");
 
     const boxW = maxX - minX;
     const boxH = maxY - minY;
-    const targetSpan = 236;
+    const targetSpan = Math.min(236, Math.round(Math.min(vw, vh) * 0.52));
     const scale = targetSpan / Math.max(boxW, boxH);
 
     const drawW = boxW * scale;
@@ -162,6 +165,17 @@ const sections = document.querySelectorAll(".searchable");
 
     dots = sampled;
   }
+  
+  buildBgPixelGrid();
+  requestAnimationFrame(render);
+
+  logoImg.addEventListener("load", () => {
+    buildDotsFromActualLogo();
+  });
+
+  window.addEventListener("load", () => {
+    pageLoaded = true;
+  });
 
   function easeOutQuart(t) {
     return 1 - Math.pow(1 - t, 4);
