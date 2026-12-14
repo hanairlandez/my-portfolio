@@ -39,7 +39,7 @@ body .continue-btn:hover {
 .loader-overlay {
   position: fixed;
   inset: 0;
-  background-color: #ffe8e8;
+background-color: transparent;
   z-index: 9999;
   pointer-events: all;
 }
@@ -342,7 +342,12 @@ body {
 
 @media (max-width: 640px) {
   html {
-    zoom: 0.9;
+    zoom: 1; /* Reset zoom so rem/px scaling is predictable on mobile */
+    font-size: 14.5px;
+  }
+
+  body {
+    padding: 14px 10px 48px;
   }
 
   .folder-tab {
@@ -350,20 +355,78 @@ body {
     font-size: 0.78rem;
   }
 
-  .profile-details h1 {
-    font-size: 1.45rem;
+  .banner {
+    height: 150px;
   }
 
-  .about-headline {
-    font-size: 1.35rem;
+  .profile-row {
+    padding: 18px 18px 26px;
+    gap: 16px;
+  }
+
+  .avatar-wrapper {
+    margin-top: -68px;
+  }
+
+  .avatar-img {
+    width: 118px;
+    height: 118px;
+  }
+
+  .profile-details {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  .profile-details h1 {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .role {
+    font-size: 0.9rem;
+  }
+
+  .location {
+    font-size: 0.85rem;
+  }
+
+  .profile-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .pixel-note {
-    top: -28px;
-    right: -105px;
-    max-width: 135px;
-    font-size: 0.9rem;
+    top: -34px;
+    left: 96px;
+    right: auto;
+    max-width: 155px;
+    font-size: 0.92rem;
     padding: 5px 10px;
+  }
+
+  .content-section,
+  .about-hero,
+  .cv-section {
+    padding: 24px 18px;
+  }
+
+  .about-headline {
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  .about-split {
+    gap: 20px;
+  }
+
+  .about-photo-box,
+  .about-photo {
+    width: 100%;
+    max-width: 220px;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 5;
   }
 }
 
@@ -829,10 +892,14 @@ body {
   transition: none;
 }
 
-html.veil-arriving .tab-veil {
-  opacity: 1 !important;
+html.veil-arriving body {
+  visibility: hidden;
 }
 
+html.veil-arriving .tab-veil {
+  opacity: 1 !important;
+  background: transparent !important;
+}
 .tab-veil.active {
   pointer-events: none;
 }

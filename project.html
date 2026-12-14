@@ -1,24 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  (function () {
+    try {
+      if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
+        var h = document.documentElement;
+        var snap = sessionStorage.getItem("cxrdla_tab_veil_snap");
+        h.classList.add("veil-arriving");
+        h.style.background = "#ffe8e8";
+        if (snap) {
+          var d = document.createElement("div");
+          d.id = "veil-snap";
+          d.style.cssText =
+            "position:fixed;inset:0;z-index:9997;pointer-events:none;" +
+            "background:#ffe8e8 url(" + snap + ") center / 100% 100% no-repeat;";
+          h.appendChild(d);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+  (function () {
+    var isPhone = Math.min(screen.width, screen.height) < 600;
+    document.write('<meta name="viewport" content="' +
+      (isPhone ? 'width=720' : 'width=device-width, initial-scale=1.0') + '">');
+  })();
+</script>
   <title>Projects - hi.cxrdla</title>
   <link rel="icon" type="image/png" href="images/logo1.png" />
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-  if (sessionStorage.getItem("cxrdla_tab_veil_phase") === "outro") {
-    document.documentElement.classList.add("veil-arriving");
-  }
-</script>
-<style>
-  html.veil-arriving #tab-veil {
-    display: block !important;
-    opacity: 1 !important;
-    background: #ffe8e8 !important;
-  }
+
 </style>
   <style>
     /* Match .page-wrapper sheet attachment & #fff4f4 surface */
@@ -315,14 +331,32 @@
       background: var(--accent);
     }
 
-    @media (max-width: 640px) {
-      .projects-sheet {
-        padding: 24px 20px 28px;
-      }
-      .project-modal-panel {
-        padding: 20px;
-      }
-    }
+@media (max-width: 640px) {
+  .others-sheet,
+  .projects-sheet {
+    padding: 20px 16px 28px;
+  }
+
+  .others-grid,
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .project-card-title {
+    font-size: 0.92rem;
+  }
+
+  .project-card-summary {
+    font-size: 0.78rem;
+  }
+}
+
   </style>
 </head>
 <body>

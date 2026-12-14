@@ -320,17 +320,27 @@ const sections = document.querySelectorAll(".searchable");
   if (!veil) return;
 
   const VEIL_PHASE_KEY = "cxrdla_tab_veil_phase";
+  const VEIL_SNAP_KEY = "cxrdla_tab_veil_snap";
   const BG_COLOR = "#ffe8e8";
   const DOT_COLOR = "#dc3765";
 
-  // Match the first loader's feel while keeping tab-to-tab snappy
   const scatterInDuration = 650;
-  const holdBeforeNavigate = 180;
+  const holdBeforeNavigate = 200;
   const disperseOutroDuration = 950;
 
   let animFrameId = null;
   let activeCanvas = null;
   let hideTimeoutId = null;
+
+function clearArrivalSnapshot() {
+  document.documentElement.classList.remove("veil-arriving");
+  document.documentElement.style.background = "";
+  const snapEl = document.getElementById("veil-snap");
+  if (snapEl) snapEl.remove();
+  try {
+    sessionStorage.removeItem(VEIL_SNAP_KEY);
+  } catch (e) {}
+}
 
   function clearTransition() {
     if (animFrameId) {
@@ -356,7 +366,7 @@ const sections = document.querySelectorAll(".searchable");
     }
 
     veil.classList.remove("active");
-    document.documentElement.classList.remove("veil-arriving");
+    clearArrivalSnapshot();
 
     veil.style.transition = "opacity 0.28s ease-out";
     veil.style.opacity = "0";
@@ -415,6 +425,7 @@ const sections = document.querySelectorAll(".searchable");
     const bgTiles = buildBgPixelGrid(vw, vh, centerX, centerY);
 
     let logoDrawRect = { x: centerX - 118, y: centerY - 118, w: 236, h: 236 };
+    let logoSrcRect = null; // cropped area of the original image
     const dots = [];
 
     if (logoImg.complete && logoImg.naturalWidth > 0) {
@@ -455,6 +466,14 @@ const sections = document.querySelectorAll(".searchable");
       const drawY = centerY - drawH / 2;
       logoDrawRect = { x: drawX, y: drawY, w: drawW, h: drawH };
 
+      // Crop the real image to the same box the dots were sampled from
+      logoSrcRect = {
+        sx: (minX / res) * logoImg.naturalWidth,
+        sy: (minY / res) * logoImg.naturalHeight,
+        sw: (boxW / res) * logoImg.naturalWidth,
+        sh: (boxH / res) * logoImg.naturalHeight
+      };
+
       const step = 5;
       const inset = 2;
       for (let y = minY + inset; y <= maxY - inset; y += step) {
@@ -486,7 +505,7 @@ const sections = document.querySelectorAll(".searchable");
       }
     }
 
-    return { bgTiles, logoDrawRect, dots };
+    return { bgTiles, logoDrawRect, logoSrcRect, dots };
   }
 
   function createCanvas(vw, vh, dpr) {
@@ -504,10 +523,19 @@ const sections = document.querySelectorAll(".searchable");
     return canvas.getContext("2d");
   }
 
-  function drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, rawIn, outroProgress) {
-    const { bgTiles, logoDrawRect, dots } = scene;
+  function drawLogo(ctx, logoImg, scene) {
+    const r = scene.logoDrawRect;
+    const s = scene.logoSrcRect;
+    if (s) {
+      ctx.drawImage(logoImg, s.sx, s.sy, s.sw, s.sh, r.x, r.y, r.w, r.h);
+    } else {
+      ctx.drawImage(logoImg, r.x, r.y, r.w, r.h);
+    }
+  }
 
-    // Background pink tiles: grow/appear on entry, shrink away on outro (same as loader 1)
+  function drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, rawIn, outroProgress) {
+    const { bgTiles, dots } = scene;
+
     ctx.fillStyle = BG_COLOR;
     if (outroProgress === 0) {
       for (let i = 0; i < bgTiles.length; i++) {
@@ -579,63 +607,64 @@ const sections = document.querySelectorAll(".searchable");
     if (logoAlpha > 0.01 && logoImg.complete && logoImg.naturalWidth > 0) {
       ctx.save();
       ctx.globalAlpha = logoAlpha;
-      ctx.drawImage(
-        logoImg,
-        logoDrawRect.x,
-        logoDrawRect.y,
-        logoDrawRect.w,
-        logoDrawRect.h
-      );
+      drawLogo(ctx, logoImg, scene);
       ctx.restore();
     }
   }
 
-function runOutroOnly(logoImg, onDone) {
-  clearTransition();
-  document.documentElement.classList.remove("veil-arriving");
-  veil.classList.add("active");
-  veil.style.transition = "none";
-  veil.style.opacity = "1";
-  veil.style.setProperty("background", "transparent", "important");
-  veil.style.display = "block";
+  function runOutroOnly(logoImg, onDone) {
+    clearTransition();
+    veil.classList.add("active");
+    veil.style.transition = "none";
+    veil.style.opacity = "1";
+    veil.style.setProperty("background", "transparent", "important");
+    veil.style.display = "block";
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const ctx = createCanvas(vw, vh, dpr);
-  const scene = buildSceneData(logoImg, vw, vh);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ctx = createCanvas(vw, vh, dpr);
+    const scene = buildSceneData(logoImg, vw, vh);
 
-  const startTime = performance.now();
-
-  function render(now) {
-    if (!activeCanvas) return;
-    const outroProgress = Math.min((now - startTime) / disperseOutroDuration, 1);
-
+    // Draw the first frame immediately (identical to the snapshot),
+    // THEN remove the snapshot so there is never a gap or a second "pop-in".
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, vw, vh);
-    drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, 1, outroProgress);
+    drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, 1, 0);
     ctx.restore();
+    clearArrivalSnapshot();
 
-    if (outroProgress >= 1) {
-    cancelAnimationFrame(animFrameId);
-      animFrameId = null;
-      clearTransition();
-      veil.classList.remove("active");
-      document.documentElement.classList.remove("veil-arriving");
-      veil.style.transition = "none";
-      veil.style.opacity = "0";
-      veil.style.removeProperty("background");
-      veil.style.display = "none";
-      onDone?.();
-  return;
+    const startTime = performance.now();
+
+    function render(now) {
+      if (!activeCanvas) return;
+      const outroProgress = Math.min(Math.max(now - startTime, 0) / disperseOutroDuration, 1);
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, vw, vh);
+      drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, 1, outroProgress);
+      ctx.restore();
+
+      if (outroProgress >= 1) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+        clearTransition();
+        veil.classList.remove("active");
+        veil.style.transition = "none";
+        veil.style.opacity = "0";
+        veil.style.removeProperty("background");
+        veil.style.display = "none";
+        onDone?.();
+        return;
+      }
+
+      animFrameId = requestAnimationFrame(render);
     }
 
     animFrameId = requestAnimationFrame(render);
   }
-
-  animFrameId = requestAnimationFrame(render);
-}
 
   function runEnterAndHold(logoImg, options = { navigateHref: null, onDone: null }) {
     clearTransition();
@@ -664,7 +693,7 @@ function runOutroOnly(logoImg, onDone) {
       ctx.clearRect(0, 0, vw, vh);
 
       if (elapsed < settleEnd) {
-        const rawIn = Math.min(elapsed / scatterInDuration, 1);
+        const rawIn = Math.min(Math.max(elapsed, 0) / scatterInDuration, 1);
         drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, rawIn, 0);
         ctx.restore();
         animFrameId = requestAnimationFrame(render);
@@ -674,17 +703,12 @@ function runOutroOnly(logoImg, onDone) {
       if (options.navigateHref) {
         if (!navigated) {
           navigated = true;
-          ctx.fillStyle = BG_COLOR;
-          ctx.fillRect(0, 0, vw, vh);
-          if (logoImg.complete && logoImg.naturalWidth > 0) {
-            ctx.drawImage(
-              logoImg,
-              scene.logoDrawRect.x,
-              scene.logoDrawRect.y,
-              scene.logoDrawRect.w,
-              scene.logoDrawRect.h
-            );
-          }
+
+          // Final frame = exactly what the outro's first frame will be
+          drawScatterInAndOutro(ctx, logoImg, scene, vw, vh, 1, 0);
+          try {
+            sessionStorage.setItem(VEIL_SNAP_KEY, activeCanvas.toDataURL("image/png"));
+          } catch (e) {}
           sessionStorage.setItem(VEIL_PHASE_KEY, "outro");
           window.location.href = options.navigateHref;
         }
