@@ -7,7 +7,6 @@ const sections = document.querySelectorAll(".searchable");
 
 
 (() => {
-  
   const canvas = document.getElementById("logo-scatter-canvas");
   const overlay = document.getElementById("loading-screen");
   if (!canvas || !overlay) return;
@@ -93,6 +92,42 @@ const sections = document.querySelectorAll(".searchable");
     bgTiles = tiles;
   }
 
+  // Traces a circle when small, and gently opens into petals as bloomT goes 0 -> 1
+  function traceBloomingFlowerPath(ctx, x, y, baseRadius, bloomRadius, bloomT, rotation, petals) {
+    if (bloomT <= 0.04) {
+      ctx.moveTo(x + baseRadius, y);
+      ctx.arc(x, y, baseRadius, 0, Math.PI * 2);
+      return;
+    }
+
+    const r = baseRadius + (bloomRadius - baseRadius) * bloomT;
+    const petalSpread = bloomT * 0.56;
+    const petalDist = r * petalSpread;
+    const petalRadius = r * (1 - petalSpread * 0.5);
+    const cosR = Math.cos(rotation);
+    const sinR = Math.sin(rotation);
+
+    for (let p = 0; p < petals; p++) {
+      const angle = (p * Math.PI * 2) / petals;
+      const lx = Math.cos(angle) * petalDist;
+      const ly = Math.sin(angle) * petalDist;
+      const px = x + lx * cosR - ly * sinR;
+      const py = y + lx * sinR + ly * cosR;
+
+      ctx.moveTo(px + petalRadius, py);
+      ctx.arc(px, py, petalRadius, 0, Math.PI * 2);
+    }
+
+    if (bloomT > 0.4) {
+      const centerT = (bloomT - 0.4) / 0.6;
+      const centerRadius = r * 0.22 * centerT;
+      if (centerRadius > 0.25) {
+        ctx.moveTo(x + centerRadius, y);
+        ctx.arc(x, y, centerRadius, 0, Math.PI * 2);
+      }
+    }
+  }
+
   function buildDotsFromActualLogo() {
     const res = 320;
     const offscreen = document.createElement("canvas");
@@ -134,6 +169,7 @@ const sections = document.querySelectorAll(".searchable");
     const step = 5;
     const inset = 2;
     const sampled = [];
+    let count = 0;
 
     for (let y = minY + inset; y <= maxY - inset; y += step) {
       for (let x = minX + inset; x <= maxX - inset; x += step) {
@@ -148,6 +184,10 @@ const sections = document.querySelectorAll(".searchable");
           const outAngle = Math.atan2(ty - centerY, tx - centerX) + (Math.random() - 0.5) * 0.9;
           const outSpread = 140 + Math.random() * Math.max(vw, vh) * 0.45;
 
+          // Only every 14th particle blooms into a flower on disperse to keep outro silky smooth
+          const isFlower = count % 14 === 0;
+          count++;
+
           sampled.push({
             tx,
             ty,
@@ -157,7 +197,12 @@ const sections = document.querySelectorAll(".searchable");
             ey: ty + Math.sin(outAngle) * outSpread,
             delay: Math.random() * 0.22,
             outDelay: Math.random() * 0.25,
-            radius: 1.15
+            radius: 1.15,
+            isFlower,
+            bloomRadius: isFlower ? 6.5 + Math.random() * 2.5 : 1.15,
+            petals: Math.random() < 0.75 ? 5 : 6,
+            rotation: Math.random() * Math.PI * 2,
+            spinSpeed: (Math.random() - 0.5) * 1.6
           });
         }
       }
@@ -165,7 +210,7 @@ const sections = document.querySelectorAll(".searchable");
 
     dots = sampled;
   }
-  
+
   buildBgPixelGrid();
   requestAnimationFrame(render);
 
@@ -256,10 +301,13 @@ const sections = document.querySelectorAll(".searchable");
       ctx.save();
       ctx.globalAlpha = dotAlpha;
       ctx.fillStyle = DOT_COLOR;
+      ctx.beginPath();
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
         let x, y;
+        let bloomT = 0;
+        let rot = d.rotation;
 
         if (outroProgress === 0) {
           const localT = Math.max(0, Math.min((rawIn - d.delay) / (1 - d.delay), 1));
@@ -271,12 +319,25 @@ const sections = document.querySelectorAll(".searchable");
           const easedOut = easeInCubic(localOut);
           x = d.tx + (d.ex - d.tx) * easedOut;
           y = d.ty + (d.ey - d.ty) * easedOut;
+          if (d.isFlower) {
+            bloomT = Math.min(1, localOut * 1.15);
+            rot = d.rotation + easedOut * d.spinSpeed;
+          }
         }
 
-        ctx.beginPath();
-        ctx.arc(x, y, d.radius, 0, Math.PI * 2);
-        ctx.fill();
+        traceBloomingFlowerPath(
+          ctx,
+          x,
+          y,
+          d.radius,
+          d.bloomRadius,
+          bloomT,
+          rot,
+          d.petals
+        );
       }
+
+      ctx.fill("evenodd");
       ctx.restore();
     }
 
@@ -302,16 +363,6 @@ const sections = document.querySelectorAll(".searchable");
 
     requestAnimationFrame(render);
   }
-
-  logoImg.addEventListener("load", () => {
-    buildBgPixelGrid();
-    buildDotsFromActualLogo();
-    requestAnimationFrame(render);
-  });
-
-  window.addEventListener("load", () => {
-    pageLoaded = true;
-  });
 })();
 
 (() => {
@@ -332,15 +383,15 @@ const sections = document.querySelectorAll(".searchable");
   let activeCanvas = null;
   let hideTimeoutId = null;
 
-function clearArrivalSnapshot() {
-  document.documentElement.classList.remove("veil-arriving");
-  document.documentElement.style.background = "";
-  const snapEl = document.getElementById("veil-snap");
-  if (snapEl) snapEl.remove();
-  try {
-    sessionStorage.removeItem(VEIL_SNAP_KEY);
-  } catch (e) {}
-}
+  function clearArrivalSnapshot() {
+    document.documentElement.classList.remove("veil-arriving");
+    document.documentElement.style.background = "";
+    const snapEl = document.getElementById("veil-snap");
+    if (snapEl) snapEl.remove();
+    try {
+      sessionStorage.removeItem(VEIL_SNAP_KEY);
+    } catch (e) {}
+  }
 
   function clearTransition() {
     if (animFrameId) {
@@ -419,6 +470,41 @@ function clearArrivalSnapshot() {
     return tiles;
   }
 
+  function traceBloomingFlowerPath(ctx, x, y, baseRadius, bloomRadius, bloomT, rotation, petals) {
+    if (bloomT <= 0.04) {
+      ctx.moveTo(x + baseRadius, y);
+      ctx.arc(x, y, baseRadius, 0, Math.PI * 2);
+      return;
+    }
+
+    const r = baseRadius + (bloomRadius - baseRadius) * bloomT;
+    const petalSpread = bloomT * 0.56;
+    const petalDist = r * petalSpread;
+    const petalRadius = r * (1 - petalSpread * 0.5);
+    const cosR = Math.cos(rotation);
+    const sinR = Math.sin(rotation);
+
+    for (let p = 0; p < petals; p++) {
+      const angle = (p * Math.PI * 2) / petals;
+      const lx = Math.cos(angle) * petalDist;
+      const ly = Math.sin(angle) * petalDist;
+      const px = x + lx * cosR - ly * sinR;
+      const py = y + lx * sinR + ly * cosR;
+
+      ctx.moveTo(px + petalRadius, py);
+      ctx.arc(px, py, petalRadius, 0, Math.PI * 2);
+    }
+
+    if (bloomT > 0.4) {
+      const centerT = (bloomT - 0.4) / 0.6;
+      const centerRadius = r * 0.22 * centerT;
+      if (centerRadius > 0.25) {
+        ctx.moveTo(x + centerRadius, y);
+        ctx.arc(x, y, centerRadius, 0, Math.PI * 2);
+      }
+    }
+  }
+
   function buildSceneData(logoImg, vw, vh) {
     const centerX = vw / 2;
     const centerY = vh / 2;
@@ -476,6 +562,8 @@ function clearArrivalSnapshot() {
 
       const step = 5;
       const inset = 2;
+      let count = 0;
+
       for (let y = minY + inset; y <= maxY - inset; y += step) {
         for (let x = minX + inset; x <= maxX - inset; x += step) {
           const idx = (y * res + x) * 4;
@@ -489,6 +577,9 @@ function clearArrivalSnapshot() {
             const outAngle = Math.atan2(ty - centerY, tx - centerX) + (Math.random() - 0.5) * 0.9;
             const outSpread = 140 + Math.random() * Math.max(vw, vh) * 0.45;
 
+            const isFlower = count % 14 === 0;
+            count++;
+
             dots.push({
               tx,
               ty,
@@ -498,7 +589,12 @@ function clearArrivalSnapshot() {
               ey: ty + Math.sin(outAngle) * outSpread,
               delay: Math.random() * 0.22,
               outDelay: Math.random() * 0.25,
-              radius: 1.15
+              radius: 1.15,
+              isFlower,
+              bloomRadius: isFlower ? 6.5 + Math.random() * 2.5 : 1.15,
+              petals: Math.random() < 0.75 ? 5 : 6,
+              rotation: Math.random() * Math.PI * 2,
+              spinSpeed: (Math.random() - 0.5) * 1.6
             });
           }
         }
@@ -580,10 +676,13 @@ function clearArrivalSnapshot() {
       ctx.save();
       ctx.globalAlpha = dotAlpha;
       ctx.fillStyle = DOT_COLOR;
+      ctx.beginPath();
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
         let x, y;
+        let bloomT = 0;
+        let rot = d.rotation;
 
         if (outroProgress === 0) {
           const localT = Math.max(0, Math.min((rawIn - d.delay) / (1 - d.delay), 1));
@@ -595,12 +694,25 @@ function clearArrivalSnapshot() {
           const easedOut = easeInCubic(localOut);
           x = d.tx + (d.ex - d.tx) * easedOut;
           y = d.ty + (d.ey - d.ty) * easedOut;
+          if (d.isFlower) {
+            bloomT = Math.min(1, localOut * 1.15);
+            rot = d.rotation + easedOut * d.spinSpeed;
+          }
         }
 
-        ctx.beginPath();
-        ctx.arc(x, y, d.radius, 0, Math.PI * 2);
-        ctx.fill();
+        traceBloomingFlowerPath(
+          ctx,
+          x,
+          y,
+          d.radius,
+          d.bloomRadius,
+          bloomT,
+          rot,
+          d.petals
+        );
       }
+
+      ctx.fill("evenodd");
       ctx.restore();
     }
 
