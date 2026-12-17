@@ -518,77 +518,9 @@
       <div id="othersModalBody"></div>
     </div>
   </div>
-
+  
+<script src="others-data.js"></script>
   <script>
-    const othersEntries = [
-      {
-        id: "graphic-design-1",
-        category: "Graphic Design",
-        title: "A.Y. '25-'26 Graduation",
-        date: "March 2026",
-        image: "others/images/graduation.jpg"
-      },
-      {
-        id: "graphic-design-2",
-        category: "Graphic Design",
-        title: "Big 4 CETs",
-        date: "April 2026",
-        image: "others/images/Big4.jpg",
-        align: "top"
-      },
-      {
-        id: "art-works-1",
-        category: "Art Works",
-        title: "The Hiraeth (Personal Emblem)",
-        date: "December 2026",
-        image: "others/images/hiraeth.jpg"
-      },
-      {
-        id: "graphic-design-3",
-        category: "Graphic Design",
-        title: "End of 2026",
-        date: "December 2026",
-        image: "others/images/end.png"
-      },
-      {
-        id: "book-review-1",
-        category: "Book Reviews",
-        title: "Book Title",
-        date: "2026",
-        rating: "4.5 / 5",
-        image: "images/others/book-1.jpg",
-        text: "Paste your book review text here."
-      },
-      {
-        id: "essay-1",
-        category: "Essays",
-        title: "Conquering Minds, Not Lands; Silencing Thoughts, Not Mouths",
-        date: "August 2026",
-        image: "others/content/schoolbegins.png",
-        paragraphs: [
-          "The Filipino is not an American imitation. 15 years after American colonial rule, Renato Constantino wrote “The Miseducation of the Filipino,” an essay not directed to a substandard educational system, but rather to the confines of colonial superiority and mentality in the Philippines. In his essay, Constantino resonated how Filipinos were severely compelled—miseducated even—to abide by English and its “benevolent assimilation” as the primary means of education, instruction, and thought processes. Despite the American initiative to provide greater establishments of schools and a “pacified” educational system, Filipinos were educated by miseducation; we were deemed as mere colonial subjects to serve and not oppress, to cultivate and not question.",
-          "Constantino writes that American miseducation introduced aspects of “capturing minds,” where shifts of perspectives were being implemented to pacify and suppress Filipino resistance. Similar to what an average Filipino child in this generation would experience, I also grew up speaking and learning English as a first language. With all things considered, my upbringing was practically similar to those Filipinos under American rule who were evidently oblivious to their own identity and heritage—Being Filipino was a lost mystery to us all.",
-          "English became my cornerstone. Admittedly, the language mostly shaped my education in subtle yet apparent ways: I formed western academic biases, I influenced my livelihood standards to those from international countries, and I succumbed to the reality that I was somewhat inferior for being Filipino. For the longest time, I did not feel an ounce of shame of not knowing more of my own cultural identity and nationalistic views. Not until I realized that I was struggling to appreciate my own language and culture. That I was slowly harboring an American mind, and not a Filipino heart—merely as if I was an American in Filipino skin.",
-          "Centering English as my primary means of showcasing my identity drastically became a hurdle in trying to relate things in a more Filipino perspective. As stated in Constantino’s essay, nuances are hard to resonate when certain aspects in life are felt in one culture where another cannot simply grasp the meaning of. Despite the exasperations the English language poses, education is still on the line. Education was not meant to suppress but to liberate, enlighten, and empower individual minds. With that being said, education is a tool I will deliberately utilize to exercise my critical thinking and communication skills. In the end, education should be a right to all and a privilege to none.",
-          "Constantino was firm with his beliefs about the influence of English in shaping the minds of the next generations of Filipinos. If we only allow room for us to adhere to colonial influences, we lose our sense of identity—by being oblivious to our own culture and history, creating biases, neglecting the sense of community, and even depreciating the main purpose of education. Today’s Filipinos are not the same Filipinos from the past. This time, we are not educated by miseducation."
-        ]
-      },
-      {
-        id: "essay-2",
-        category: "Essays",
-        title: "Generative AI: I Know that I Know Nothing",
-        date: "September 2026",
-        image: "others/content/genai.png",
-        paragraphs: [
-          "AI mimics knowledge and hides in its illusion of confidence. In this day and age, Artificial Intelligence has evidently laid the groundwork for more sophisticated advancements in healthcare, robotics, manufacturing, and the like. However, AI has now shifted its provisions to posturing on literature and liberal arts: generating images and creating paragraphs without a moment’s notice—what is known as generative AI. It is as if while we humans create, all AI does in return is replicate. Although artificial intelligence is capable of imitating human endeavors, these models are innately confined to their very essence of serving as mere tools; generative AI knows that it knows nothing about being human.",
-          "When the surge of AI integration could not be left unnoticed, I felt compelled to utilize these Large Language Models (LLMs) to my advantage, mainly in the realm of my academics: insights, summarizations, and critiques. During which I realized an epiphany: AI models lack the innate desire of wanting to know. Ironically, we are not so different from how generative AI retains and learns from new information—it is through discovery, pattern recognition, correction, and inculcation. However, given the similarities, the differences seem more apparent: AI never questions information, but humans do. Humans never regard information simply as statistical probabilities, but AI models do.",
-          "Generative AI has also raised concerns on whether or not it should be employed in writing classes, considering that unwanted cases such as plagiarism, over-reliance, and loss of voice and critical depth will undoubtedly be a cause for concern. However, I would deem it necessary for students to learn how to use generative AI in the academe. Not with the intent of producing perfunctory works, but for students to realize that the true human process of learning and doing is never automatic, but dynamic. It is in AI’s nature to provide systematic measures to ensure that an objective has been achieved, and it is in our human nature to know what is right from wrong and what objectives are we prioritizing.",
-          "With the rise of generative AI, our society will also consequently advance alongside it. This will undoubtedly induce our routines, professions, and livelihoods to interact with AI even more. Given the progression and collaboration alongside AI, it is worth noting that our lived experiences and personal interpretations define what it means to be human; AI is incapable of discernment. Generative AI has created its knowledge base as a byproduct of what it receives but never what it questions. As human beings, in contrast, we are its intervention and critic.",
-          "Generative AI will undeniably remain in the progression of our society’s future endeavors. Whether desirable or not, AI will require human intervention and oversight. Artificial intelligence might adhere to its trained “knowledge”, however, human intelligence will remain multifarious; human intelligence was never a result of mimicry and automation. It is in human nature that we seek instinctively, learn dynamically, and express profoundly. At its core, AI can only do so much, but—as humans—we can always do much more."
-        ]
-      }
-    ];
-
     const othersGrid = document.getElementById("othersGrid");
     const othersFilterBtns = document.querySelectorAll(".others-filter-btn");
     const othersModal = document.getElementById("othersModal");
@@ -603,15 +535,33 @@
     let searchQuery = "";
     let filterToken = 0;
 
-    function parseEntryDateValue(dateStr) {
-      if (!dateStr) return 0;
-      const trimmed = String(dateStr).trim();
-      const parsed = Date.parse(`${trimmed} 1`);
-      if (!Number.isNaN(parsed)) return parsed;
-      const yearOnly = Number(trimmed);
-      if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
-      return 0;
-    }
+function parseEntryDateValue(dateStr) {
+  if (!dateStr) return 0;
+  const trimmed = String(dateStr).trim();
+
+  // Matches "Month Day, Year" (e.g., "September 20, 2026")
+  const fullMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (fullMatch) {
+    const parsedFull = Date.parse(`${fullMatch[1]} ${fullMatch[2]}, ${fullMatch[3]}`);
+    if (!Number.isNaN(parsedFull)) return parsedFull;
+  }
+
+  // Matches "Month Year" (e.g., "September 2026") -> defaults to 1st of that month
+  const monthYearMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (monthYearMatch) {
+    const parsedMonthYear = Date.parse(`${monthYearMatch[1]} 1, ${monthYearMatch[2]}`);
+    if (!Number.isNaN(parsedMonthYear)) return parsedMonthYear;
+  }
+
+  // Fallback for standard date strings or year-only strings
+  const direct = Date.parse(trimmed);
+  if (!Number.isNaN(direct)) return direct;
+
+  const yearOnly = Number(trimmed);
+  if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
+
+  return 0;
+}
 
     function getFilteredEntries() {
       const q = searchQuery.trim().toLowerCase();

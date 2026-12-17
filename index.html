@@ -636,14 +636,34 @@
   </div>
   </main>
 
+<script src="projects-data.js"></script>
+  <script src="others-data.js"></script>
   <script>
     function parseEntryDateValue(dateStr) {
       if (!dateStr) return 0;
       const trimmed = String(dateStr).trim();
-      const parsed = Date.parse(`${trimmed} 1`);
-      if (!Number.isNaN(parsed)) return parsed;
+
+      // Matches "Month Day, Year" (e.g., "September 20, 2026")
+      const fullMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+      if (fullMatch) {
+        const parsedFull = Date.parse(`${fullMatch[1]} ${fullMatch[2]}, ${fullMatch[3]}`);
+        if (!Number.isNaN(parsedFull)) return parsedFull;
+      }
+
+      // Matches "Month Year" (e.g., "September 2026") -> defaults to 1st of that month
+      const monthYearMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
+      if (monthYearMatch) {
+        const parsedMonthYear = Date.parse(`${monthYearMatch[1]} 1, ${monthYearMatch[2]}`);
+        if (!Number.isNaN(parsedMonthYear)) return parsedMonthYear;
+      }
+
+      // Fallback for standard date strings or year-only strings
+      const direct = Date.parse(trimmed);
+      if (!Number.isNaN(direct)) return direct;
+
       const yearOnly = Number(trimmed);
       if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
+
       return 0;
     }
 
@@ -658,26 +678,6 @@
         .map(({ item }) => item);
     }
 
-    function extractArrayFromHtml(htmlText, variableNames) {
-      const doc = new DOMParser().parseFromString(htmlText, "text/html");
-      const scripts = Array.from(doc.querySelectorAll("script"));
-
-      for (const name of variableNames) {
-        const pattern = new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*(\\[[\\s\\S]*?\\]);`);
-        for (const script of scripts) {
-          const match = script.textContent.match(pattern);
-          if (match) {
-            try {
-              return new Function(`return (${match[1]});`)();
-            } catch (err) {
-              console.warn(`Could not parse ${name}:`, err);
-            }
-          }
-        }
-      }
-      return null;
-    }
-
     function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -686,39 +686,18 @@
         .replace(/"/g, "&quot;");
     }
 
-    function buildProjectCard(entry) {
-      const href = entry.id ? `project.html#${encodeURIComponent(entry.id)}` : "project.html";
-      const aboutText = entry.overview || entry.summary || entry.takeaways || "";
-      const thumbHtml = entry.image
-        ? `<img class="home-project-thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.display='none';" />`
-        : "";
-      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
-        ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
-        : "";
-
-      return `
-        <a class="home-project-card" href="${href}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
-          <div>
-            <div class="home-project-top">
-              <span class="home-category-pill">${escapeHtml(entry.category || "Project")}</span>
-              <span class="home-card-date">${escapeHtml(entry.date || "")}</span>
-            </div>
-            ${thumbHtml}
-            <h3 class="home-project-title">${escapeHtml(entry.title || "Untitled")}</h3>
-            <p class="home-project-summary">${escapeHtml(entry.summary || "")}</p>
-          </div>
-          ${toolsHtml}
-          <div class="home-hover-overlay" aria-hidden="true">
-            <span class="home-hover-badge">${escapeHtml(entry.category || "Project")}</span>
-            <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
-            <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
-            ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
-          </div>
-        </a>
-      `;
+    function getFirstEssayOrTextPreview(entry) {
+      if (Array.isArray(entry.blocks)) {
+        const firstPara = entry.blocks.find((b) => b && b.type === "p" && b.text);
+        if (firstPara) return firstPara.text;
+      }
+      if (Array.isArray(entry.paragraphs) && entry.paragraphs.length) {
+        return entry.paragraphs[0];
+      }
+      return entry.text || entry.summary || "";
     }
 
-const homeEntriesBySource = {
+    const homeEntriesBySource = {
       project: new Map(),
       other: new Map()
     };
@@ -763,9 +742,8 @@ const homeEntriesBySource = {
     function buildOtherCard(entry) {
       const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
       const imgAlign = entry.align === "top" ? ' style="object-position: top center;"' : "";
-      const aboutText = Array.isArray(entry.paragraphs)
-        ? entry.paragraphs[0]
-        : (entry.text || entry.summary || (isVisual ? `${entry.category} piece created in ${entry.date || "2026"}. Click to view full work.` : ""));
+      const preview = getFirstEssayOrTextPreview(entry);
+      const aboutText = preview || (isVisual ? `${entry.category} piece created in ${entry.date || "2026"}. Click to view full work.` : "");
 
       const surfaceHtml = (isVisual || entry.image)
         ? `<img class="home-other-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy"${imgAlign} onerror="this.style.display='none';" />`
@@ -783,6 +761,46 @@ const homeEntriesBySource = {
           </div>
         </button>
       `;
+    }
+
+    function renderEssayBlocks(entry, paraClass) {
+      if (Array.isArray(entry.blocks) && entry.blocks.length) {
+        const blocksHtml = entry.blocks.map((block) => {
+          if (!block) return "";
+          if (block.type === "h2") {
+            return `<h3 style="margin:18px 0 8px;font-size:1.05rem;font-weight:700;color:var(--accent);">${escapeHtml(block.text || "")}</h3>`;
+          }
+          if (block.type === "figure") {
+            return `
+              <figure style="margin:16px 0;padding:12px;border-radius:12px;border:1.5px solid #f3c2d6;background:#fff9fa;">
+                <img class="home-work-img" src="${escapeHtml(block.src || "")}" alt="${escapeHtml(block.alt || block.caption || "")}" loading="lazy" onerror="this.closest('figure').style.display='none';" />
+                ${block.caption ? `<figcaption style="margin-top:8px;font-size:0.84rem;font-weight:600;color:var(--text);">${escapeHtml(block.caption)}</figcaption>` : ""}
+                ${block.note ? `<p style="margin-top:4px;font-size:0.8rem;color:var(--muted);">${escapeHtml(block.note)}</p>` : ""}
+              </figure>
+            `;
+          }
+          return `<p${paraClass}>${escapeHtml(block.text || "")}</p>`;
+        }).join("");
+
+        const citedHtml = Array.isArray(entry.worksCited) && entry.worksCited.length
+          ? `
+            <details style="margin-top:20px;border-top:1.5px solid #f3c2d6;padding-top:14px;" open>
+              <summary style="cursor:pointer;font-weight:700;font-size:0.92rem;color:var(--accent);">Works Cited (${entry.worksCited.length})</summary>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+                ${entry.worksCited.map((cit) => `<p style="margin:0;padding-left:2em;text-indent:-2em;font-size:0.85rem;line-height:1.55;text-align:left;overflow-wrap:anywhere;">${escapeHtml(cit)}</p>`).join("")}
+              </div>
+            </details>
+          `
+          : "";
+
+        return blocksHtml + citedHtml;
+      }
+
+      if (Array.isArray(entry.paragraphs) && entry.paragraphs.length) {
+        return entry.paragraphs.map((p) => `<p${paraClass}>${escapeHtml(p)}</p>`).join("");
+      }
+
+      return entry.text ? `<p${paraClass}>${escapeHtml(entry.text)}</p>` : "";
     }
 
     function openHomeWorkModal(source, id) {
@@ -827,9 +845,7 @@ const homeEntriesBySource = {
         const ratingHtml = entry.rating
           ? `<p><strong>Rating:</strong> ${escapeHtml(entry.rating)}</p>`
           : "";
-        const copyHtml = Array.isArray(entry.paragraphs)
-          ? entry.paragraphs.map((p) => `<p${paraClass}>${escapeHtml(p)}</p>`).join("")
-          : (entry.text ? `<p${paraClass}>${escapeHtml(entry.text)}</p>` : "");
+        const copyHtml = renderEssayBlocks(entry, paraClass);
 
         if (isVisual && entry.image) {
           homeWorkModalBody.innerHTML = `
@@ -875,46 +891,23 @@ const homeEntriesBySource = {
       }
     });
 
-    async function hydrateHomeRecentGrid({ pageUrl, containerId, variableNames, cardBuilder, sourceKey }) {
+    function renderHomeRecentEntries(entries, containerId, cardBuilder, sourceKey) {
       const container = document.getElementById(containerId);
-      if (!container) return;
+      if (!container || !Array.isArray(entries) || !entries.length) return;
 
-      try {
-        const res = await fetch(pageUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status} for ${pageUrl}`);
-        const htmlText = await res.text();
-        const entries = extractArrayFromHtml(htmlText, variableNames);
+      const topFour = getMostRecentFour(entries);
+      topFour.forEach((item) => {
+        if (item && item.id) homeEntriesBySource[sourceKey].set(item.id, item);
+      });
 
-        if (Array.isArray(entries) && entries.length) {
-          const topFour = getMostRecentFour(entries);
-          topFour.forEach((item) => {
-            if (item && item.id) homeEntriesBySource[sourceKey].set(item.id, item);
-          });
-          container.innerHTML = topFour.map(cardBuilder).join("");
-          container.querySelectorAll("[data-id]").forEach((el) => {
-            el.addEventListener("click", () => openHomeWorkModal(el.dataset.source, el.dataset.id));
-          });
-        }
-      } catch (err) {
-        console.warn(`Unable to load recent items from ${pageUrl}:`, err);
-      }
+      container.innerHTML = topFour.map(cardBuilder).join("");
+      container.querySelectorAll("[data-id]").forEach((el) => {
+        el.addEventListener("click", () => openHomeWorkModal(el.dataset.source, el.dataset.id));
+      });
     }
 
-    hydrateHomeRecentGrid({
-      pageUrl: "project.html",
-      containerId: "homeProjectsGrid",
-      variableNames: ["projectEntries"],
-      cardBuilder: buildProjectCard,
-      sourceKey: "project"
-    });
-
-    hydrateHomeRecentGrid({
-      pageUrl: "others.html",
-      containerId: "homeOthersGrid",
-      variableNames: ["othersEntries"],
-      cardBuilder: buildOtherCard,
-      sourceKey: "other"
-    });
+    renderHomeRecentEntries(typeof projectEntries !== "undefined" ? projectEntries : [], "homeProjectsGrid", buildProjectCard, "project");
+    renderHomeRecentEntries(typeof othersEntries !== "undefined" ? othersEntries : [], "homeOthersGrid", buildOtherCard, "other");
   </script>
 
   <script src="script.js"></script>
