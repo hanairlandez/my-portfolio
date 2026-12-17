@@ -850,7 +850,18 @@
           ? entry.paragraphs.map((p) => `<p${paraClass}>${p}</p>`).join("")
           : `<p${paraClass}>${entry.text || ""}</p>`;
 
-        if (entry.image) {
+        if (entry.image && isEssay) {
+          othersModalBody.innerHTML = `
+            <div class="others-essay-expanded" style="display:flex;flex-direction:column;gap:20px;">
+              <div class="zoomable-media-wrap is-expanded" style="max-height:70vh;overflow:hidden;border-radius:12px;">
+                <img class="others-modal-img is-expanded" src="${entry.image}" alt="${entry.title}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#fff9fa;" onerror="this.closest('.zoomable-media-wrap').style.display='none';" />
+              </div>
+              <div class="others-reader-copy">
+                ${copyMarkup}
+              </div>
+            </div>
+          `;
+        } else if (entry.image) {
           othersModalBody.innerHTML = `
             <div class="others-reader-grid">
               <div class="zoomable-media-wrap">
@@ -908,6 +919,19 @@
     });
 
     renderInitialGrid();
+
+    function openWorkFromHash() {
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+      if (!rawHash) return;
+      const targetId = decodeURIComponent(rawHash);
+      const exists = othersEntries.some((item) => item.id === targetId);
+      if (exists) {
+        openWorkModal(targetId);
+      }
+    }
+
+    window.addEventListener("hashchange", openWorkFromHash);
+    openWorkFromHash();
   </script>
   <script src="script.js"></script>
 </body>

@@ -39,6 +39,138 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
+    /* Home inline viewer modal */
+    .home-work-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 29, 29, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 2000;
+    }
+
+    .home-work-modal.is-open {
+      display: flex;
+    }
+
+    .home-work-panel {
+      width: min(880px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      border: 2px solid #f3c2d6;
+      padding: 24px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+      text-align: left;
+    }
+
+    .home-work-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .home-work-back {
+      background: var(--accent);
+      color: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .home-work-back:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .home-work-meta {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .home-work-title {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+      line-height: 1.3;
+    }
+
+    .home-work-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff9fa;
+      border: 1.5px solid #f3c2d6;
+      display: block;
+      margin: 0 auto 16px;
+    }
+
+    .home-work-blocks {
+      display: grid;
+      gap: 14px;
+    }
+
+    .home-work-block h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .home-work-block p,
+    .home-work-copy p {
+      margin: 0 0 12px;
+      white-space: pre-line;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      text-align: justify;
+    }
+
+    .home-essay-para {
+      text-indent: 2em;
+    }
+
+    .home-work-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #f3c2d6;
+    }
+
+    .home-work-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--bg);
+      color: var(--surface);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .home-work-link:hover {
+      background: var(--accent);
+    }
+
     /* Centered "View More" link footer for Projects & Others */
     .centered-view-more-footer {
       display: flex;
@@ -492,6 +624,16 @@
         <a href="others.html" class="view-more-link" data-transition-href="others.html">View More</a>
       </div>
     </section>
+    <div class="home-work-modal" id="homeWorkModal" role="dialog" aria-modal="true" aria-labelledby="homeWorkModalTitle">
+    <div class="home-work-panel">
+      <div class="home-work-top">
+        <button type="button" class="home-work-back" id="homeWorkBackBtn">&larr; Back</button>
+        <span class="home-work-meta" id="homeWorkModalMeta"></span>
+      </div>
+      <h2 class="home-work-title" id="homeWorkModalTitle"></h2>
+      <div id="homeWorkModalBody"></div>
+    </div>
+  </div>
   </main>
 
   <script>
@@ -576,8 +718,49 @@
       `;
     }
 
+const homeEntriesBySource = {
+      project: new Map(),
+      other: new Map()
+    };
+
+    const homeWorkModal = document.getElementById("homeWorkModal");
+    const homeWorkBackBtn = document.getElementById("homeWorkBackBtn");
+    const homeWorkModalTitle = document.getElementById("homeWorkModalTitle");
+    const homeWorkModalMeta = document.getElementById("homeWorkModalMeta");
+    const homeWorkModalBody = document.getElementById("homeWorkModalBody");
+
+    function buildProjectCard(entry) {
+      const aboutText = entry.overview || entry.summary || entry.takeaways || "";
+      const thumbHtml = entry.image
+        ? `<img class="home-project-thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.display='none';" />`
+        : "";
+      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+        ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
+        : "";
+
+      return `
+        <button type="button" class="home-project-card" data-source="project" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+          <div>
+            <div class="home-project-top">
+              <span class="home-category-pill">${escapeHtml(entry.category || "Project")}</span>
+              <span class="home-card-date">${escapeHtml(entry.date || "")}</span>
+            </div>
+            ${thumbHtml}
+            <h3 class="home-project-title">${escapeHtml(entry.title || "Untitled")}</h3>
+            <p class="home-project-summary">${escapeHtml(entry.summary || "")}</p>
+          </div>
+          ${toolsHtml}
+          <div class="home-hover-overlay" aria-hidden="true">
+            <span class="home-hover-badge">${escapeHtml(entry.category || "Project")}</span>
+            <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
+            <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
+            ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
+          </div>
+        </button>
+      `;
+    }
+
     function buildOtherCard(entry) {
-      const href = entry.id ? `others.html#${encodeURIComponent(entry.id)}` : "others.html";
       const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
       const imgAlign = entry.align === "top" ? ' style="object-position: top center;"' : "";
       const aboutText = Array.isArray(entry.paragraphs)
@@ -589,7 +772,7 @@
         : `<div class="home-other-text-surface"><span class="home-other-text-date">${escapeHtml(entry.date || "")}</span></div>`;
 
       return `
-        <a class="home-other-card" href="${href}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+        <button type="button" class="home-other-card" data-source="other" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
           <span class="home-other-corner-badge">${escapeHtml(entry.category || "Others")}</span>
           ${surfaceHtml}
           <div class="home-hover-overlay" aria-hidden="true">
@@ -598,11 +781,101 @@
             <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
             ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
           </div>
-        </a>
+        </button>
       `;
     }
 
-    async function hydrateHomeRecentGrid({ pageUrl, containerId, variableNames, cardBuilder }) {
+    function openHomeWorkModal(source, id) {
+      const entry = homeEntriesBySource[source]?.get(id);
+      if (!entry || !homeWorkModal) return;
+
+      homeWorkModalTitle.textContent = entry.title || "Untitled";
+      homeWorkModalMeta.textContent = `${entry.category || ""} · ${entry.date || ""}`;
+
+      if (source === "project") {
+        const imgHtml = entry.image
+          ? `<img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" onerror="this.style.display='none';" />`
+          : "";
+        const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+          ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
+          : `<span></span>`;
+        const linkHtml = entry.link
+          ? `<a class="home-work-link" href="${escapeHtml(entry.link)}" target="_blank" rel="noopener noreferrer">View Project &rarr;</a>`
+          : "";
+
+        homeWorkModalBody.innerHTML = `
+          ${imgHtml}
+          <div class="home-work-blocks">
+            <div class="home-work-block">
+              <h3>Overview &amp; Approach</h3>
+              <p>${escapeHtml(entry.overview || entry.summary || "")}</p>
+            </div>
+            <div class="home-work-block">
+              <h3>Key Takeaways</h3>
+              <p>${escapeHtml(entry.takeaways || "")}</p>
+            </div>
+          </div>
+          <div class="home-work-footer">
+            ${toolsHtml}
+            ${linkHtml}
+          </div>
+        `;
+      } else {
+        const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
+        const isEssay = entry.category === "Essays";
+        const paraClass = isEssay ? ' class="home-essay-para"' : "";
+        const ratingHtml = entry.rating
+          ? `<p><strong>Rating:</strong> ${escapeHtml(entry.rating)}</p>`
+          : "";
+        const copyHtml = Array.isArray(entry.paragraphs)
+          ? entry.paragraphs.map((p) => `<p${paraClass}>${escapeHtml(p)}</p>`).join("")
+          : (entry.text ? `<p${paraClass}>${escapeHtml(entry.text)}</p>` : "");
+
+        if (isVisual && entry.image) {
+          homeWorkModalBody.innerHTML = `
+            <img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" onerror="this.style.display='none';" />
+          `;
+        } else if (isEssay && entry.image) {
+          homeWorkModalBody.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:20px;">
+              <img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" onerror="this.style.display='none';" />
+              <div class="home-work-copy">${ratingHtml}${copyHtml}</div>
+            </div>
+          `;
+        } else if (entry.image) {
+          homeWorkModalBody.innerHTML = `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;align-items:start;">
+              <img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" style="margin:0;" onerror="this.style.display='none';" />
+              <div class="home-work-copy">${ratingHtml}${copyHtml}</div>
+            </div>
+          `;
+        } else {
+          homeWorkModalBody.innerHTML = `<div class="home-work-copy">${ratingHtml}${copyHtml}</div>`;
+        }
+      }
+
+      homeWorkModal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      homeWorkBackBtn?.focus();
+    }
+
+    function closeHomeWorkModal() {
+      if (!homeWorkModal) return;
+      homeWorkModal.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    homeWorkBackBtn?.addEventListener("click", closeHomeWorkModal);
+    homeWorkModal?.addEventListener("click", (e) => {
+      if (e.target === homeWorkModal) closeHomeWorkModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && homeWorkModal?.classList.contains("is-open")) {
+        closeHomeWorkModal();
+      }
+    });
+
+    async function hydrateHomeRecentGrid({ pageUrl, containerId, variableNames, cardBuilder, sourceKey }) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
@@ -614,7 +887,13 @@
 
         if (Array.isArray(entries) && entries.length) {
           const topFour = getMostRecentFour(entries);
+          topFour.forEach((item) => {
+            if (item && item.id) homeEntriesBySource[sourceKey].set(item.id, item);
+          });
           container.innerHTML = topFour.map(cardBuilder).join("");
+          container.querySelectorAll("[data-id]").forEach((el) => {
+            el.addEventListener("click", () => openHomeWorkModal(el.dataset.source, el.dataset.id));
+          });
         }
       } catch (err) {
         console.warn(`Unable to load recent items from ${pageUrl}:`, err);
@@ -625,16 +904,17 @@
       pageUrl: "project.html",
       containerId: "homeProjectsGrid",
       variableNames: ["projectEntries"],
-      cardBuilder: buildProjectCard
+      cardBuilder: buildProjectCard,
+      sourceKey: "project"
     });
 
     hydrateHomeRecentGrid({
       pageUrl: "others.html",
       containerId: "homeOthersGrid",
       variableNames: ["othersEntries"],
-      cardBuilder: buildOtherCard
+      cardBuilder: buildOtherCard,
+      sourceKey: "other"
     });
-
   </script>
 
   <script src="script.js"></script>

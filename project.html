@@ -515,6 +515,18 @@
       projectsGrid.innerHTML = projectEntries.map(buildProjectCard).join("");
       bindProjectCardEvents();
     }
+    function openProjectFromHash() {
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+      if (!rawHash) return;
+      const targetId = decodeURIComponent(rawHash);
+      const exists = projectEntries.some((item) => item.id === targetId);
+      if (exists) {
+        openProjectModal(targetId);
+      }
+    }
+
+    window.addEventListener("hashchange", openProjectFromHash);
+    openProjectFromHash();
 
     function transitionProjectCategory(nextCategory) {
       const currentToken = ++filterToken;
