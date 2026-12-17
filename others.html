@@ -518,7 +518,7 @@
       <div id="othersModalBody"></div>
     </div>
   </div>
-  
+
 <script src="others-data.js"></script>
   <script>
     const othersGrid = document.getElementById("othersGrid");
@@ -535,33 +535,64 @@
     let searchQuery = "";
     let filterToken = 0;
 
-function parseEntryDateValue(dateStr) {
-  if (!dateStr) return 0;
-  const trimmed = String(dateStr).trim();
+    function parseEntryDateValue(dateStr) {
+      if (!dateStr) return 0;
+      const trimmed = String(dateStr).trim();
 
-  // Matches "Month Day, Year" (e.g., "September 20, 2026")
-  const fullMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
-  if (fullMatch) {
-    const parsedFull = Date.parse(`${fullMatch[1]} ${fullMatch[2]}, ${fullMatch[3]}`);
-    if (!Number.isNaN(parsedFull)) return parsedFull;
-  }
+      // Matches "Month Day, Year" (e.g., "September 20, 2026")
+      const fullMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+      if (fullMatch) {
+        const parsedFull = Date.parse(`${fullMatch[1]} ${fullMatch[2]}, ${fullMatch[3]}`);
+        if (!Number.isNaN(parsedFull)) return parsedFull;
+      }
 
-  // Matches "Month Year" (e.g., "September 2026") -> defaults to 1st of that month
-  const monthYearMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
-  if (monthYearMatch) {
-    const parsedMonthYear = Date.parse(`${monthYearMatch[1]} 1, ${monthYearMatch[2]}`);
-    if (!Number.isNaN(parsedMonthYear)) return parsedMonthYear;
-  }
+      // Matches "Month Year" (e.g., "September 2026") -> defaults to 1st of that month
+      const monthYearMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
+      if (monthYearMatch) {
+        const parsedMonthYear = Date.parse(`${monthYearMatch[1]} 1, ${monthYearMatch[2]}`);
+        if (!Number.isNaN(parsedMonthYear)) return parsedMonthYear;
+      }
 
-  // Fallback for standard date strings or year-only strings
-  const direct = Date.parse(trimmed);
-  if (!Number.isNaN(direct)) return direct;
+      // Fallback for standard date strings or year-only strings
+      const direct = Date.parse(trimmed);
+      if (!Number.isNaN(direct)) return direct;
 
-  const yearOnly = Number(trimmed);
-  if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
+      const yearOnly = Number(trimmed);
+      if (!Number.isNaN(yearOnly)) return Date.UTC(yearOnly, 0, 1);
 
-  return 0;
-}
+      return 0;
+    }
+
+    function getEntryFullSearchText(entry) {
+      const parts = [];
+      if (Array.isArray(entry.blocks)) {
+        entry.blocks.forEach((b) => {
+          if (!b) return;
+          if (b.text) parts.push(b.text);
+          if (b.caption) parts.push(b.caption);
+          if (b.note) parts.push(b.note);
+        });
+      }
+      if (Array.isArray(entry.paragraphs)) {
+        parts.push(...entry.paragraphs);
+      }
+      if (Array.isArray(entry.worksCited)) {
+        parts.push(...entry.worksCited);
+      }
+      if (entry.text) parts.push(entry.text);
+      return parts.join(" ");
+    }
+
+    function getEntryPreviewText(entry) {
+      if (Array.isArray(entry.blocks)) {
+        const firstPara = entry.blocks.find((b) => b && b.type === "p" && b.text);
+        if (firstPara) return firstPara.text;
+      }
+      if (Array.isArray(entry.paragraphs) && entry.paragraphs.length) {
+        return entry.paragraphs[0];
+      }
+      return entry.text || "";
+    }
 
     function getFilteredEntries() {
       const q = searchQuery.trim().toLowerCase();
@@ -574,9 +605,7 @@ function parseEntryDateValue(dateStr) {
           if (!matchesCategory) return false;
           if (!q) return true;
 
-          const bodyText = Array.isArray(entry.paragraphs)
-            ? entry.paragraphs.join(" ")
-            : (entry.text || "");
+          const bodyText = getEntryFullSearchText(entry);
 
           return (
             entry.title.toLowerCase().includes(q) ||
@@ -601,9 +630,7 @@ function parseEntryDateValue(dateStr) {
       const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
       const imgPositionStyle =
         entry.align === "top" ? ' style="object-position: top center;"' : "";
-      const previewText = Array.isArray(entry.paragraphs)
-        ? entry.paragraphs[0]
-        : (entry.text || "");
+      const previewText = getEntryPreviewText(entry);
 
       if (isVisual || entry.image) {
         return `
@@ -716,38 +743,38 @@ function parseEntryDateValue(dateStr) {
         hint.textContent = isTouchOnly ? "Tap to expand" : "Hover to magnify · Click to expand";
         wrap.appendChild(hint);
 
-      function updateLoupe(clientX, clientY) {
-        const rect = img.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        function updateLoupe(clientX, clientY) {
+          const rect = img.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
 
-        const rawX = clientX - rect.left;
-        const rawY = clientY - rect.top;
+          const rawX = clientX - rect.left;
+          const rawY = clientY - rect.top;
 
-        if (rawX < 0 || rawY < 0 || rawX > rect.width || rawY > rect.height) {
-          loupe.classList.remove("is-visible");
-          return;
+          if (rawX < 0 || rawY < 0 || rawX > rect.width || rawY > rect.height) {
+            loupe.classList.remove("is-visible");
+            return;
+          }
+
+          const loupeW = loupe.offsetWidth;
+          const loupeH = loupe.offsetHeight;
+          const halfW = loupeW / 2;
+          const halfH = loupeH / 2;
+
+          const x = Math.min(Math.max(rawX, halfW), Math.max(halfW, rect.width - halfW));
+          const y = Math.min(Math.max(rawY, halfH), Math.max(halfH, rect.height - halfH));
+
+          const bgW = rect.width * zoomFactor;
+          const bgH = rect.height * zoomFactor;
+          const bgX = -(rawX * zoomFactor - halfW);
+          const bgY = -(rawY * zoomFactor - halfH);
+
+          loupe.style.left = `${x}px`;
+          loupe.style.top = `${y}px`;
+          loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+          loupe.style.backgroundSize = `${bgW}px ${bgH}px`;
+          loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
+          loupe.classList.add("is-visible");
         }
-
-        const loupeW = loupe.offsetWidth;
-        const loupeH = loupe.offsetHeight;
-        const halfW = loupeW / 2;
-        const halfH = loupeH / 2;
-
-        const x = Math.min(Math.max(rawX, halfW), Math.max(halfW, rect.width - halfW));
-        const y = Math.min(Math.max(rawY, halfH), Math.max(halfH, rect.height - halfH));
-
-        const bgW = rect.width * zoomFactor;
-        const bgH = rect.height * zoomFactor;
-        const bgX = -(rawX * zoomFactor - halfW);
-        const bgY = -(rawY * zoomFactor - halfH);
-
-        loupe.style.left = `${x}px`;
-        loupe.style.top = `${y}px`;
-        loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-        loupe.style.backgroundSize = `${bgW}px ${bgH}px`;
-        loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
-        loupe.classList.add("is-visible");
-      }
 
         if (!isTouchOnly) {
           wrap.addEventListener("mousemove", (e) => {
@@ -776,6 +803,48 @@ function parseEntryDateValue(dateStr) {
       });
     }
 
+    function renderOthersEntryCopy(entry, paraClass) {
+      if (Array.isArray(entry.blocks) && entry.blocks.length) {
+        const blocksHtml = entry.blocks.map((block) => {
+          if (!block) return "";
+          if (block.type === "h2") {
+            return `<h3 style="margin:18px 0 8px;font-size:1.05rem;font-weight:700;color:var(--accent);">${block.text || ""}</h3>`;
+          }
+          if (block.type === "figure") {
+            return `
+              <figure style="margin:16px 0;padding:12px;border-radius:12px;border:1.5px solid #f3c2d6;background:#fff9fa;">
+                <div class="zoomable-media-wrap">
+                  <img class="others-modal-img" src="${block.src || ""}" alt="${block.alt || block.caption || ""}" loading="lazy" onerror="this.closest('figure').style.display='none';" />
+                </div>
+                ${block.caption ? `<figcaption style="margin-top:8px;font-size:0.84rem;font-weight:600;color:var(--text);">${block.caption}</figcaption>` : ""}
+                ${block.note ? `<p style="margin-top:4px;font-size:0.8rem;color:var(--muted);">${block.note}</p>` : ""}
+              </figure>
+            `;
+          }
+          return `<p${paraClass}>${block.text || ""}</p>`;
+        }).join("");
+
+        const citedHtml = Array.isArray(entry.worksCited) && entry.worksCited.length
+          ? `
+            <details style="margin-top:20px;border-top:1.5px solid #f3c2d6;padding-top:14px;" open>
+              <summary style="cursor:pointer;font-weight:700;font-size:0.92rem;color:var(--accent);">Works Cited (${entry.worksCited.length})</summary>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+                ${entry.worksCited.map((cit) => `<p style="margin:0;padding-left:2em;text-indent:-2em;font-size:0.85rem;line-height:1.55;text-align:left;overflow-wrap:anywhere;">${cit}</p>`).join("")}
+              </div>
+            </details>
+          `
+          : "";
+
+        return blocksHtml + citedHtml;
+      }
+
+      if (Array.isArray(entry.paragraphs) && entry.paragraphs.length) {
+        return entry.paragraphs.map((p) => `<p${paraClass}>${p}</p>`).join("");
+      }
+
+      return `<p${paraClass}>${entry.text || ""}</p>`;
+    }
+
     function openWorkModal(id) {
       const entry = othersEntries.find((item) => item.id === id);
       if (!entry) return;
@@ -796,9 +865,7 @@ function parseEntryDateValue(dateStr) {
       } else {
         const isEssay = entry.category === "Essays";
         const paraClass = isEssay ? ' class="essay-paragraph"' : "";
-        const copyMarkup = Array.isArray(entry.paragraphs)
-          ? entry.paragraphs.map((p) => `<p${paraClass}>${p}</p>`).join("")
-          : `<p${paraClass}>${entry.text || ""}</p>`;
+        const copyMarkup = renderOthersEntryCopy(entry, paraClass);
 
         if (entry.image && isEssay) {
           othersModalBody.innerHTML = `
