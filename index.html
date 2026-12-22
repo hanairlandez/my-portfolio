@@ -319,13 +319,19 @@
       color: var(--muted);
     }
 
-    .home-project-thumb {
+.home-project-thumb {
       width: 100%;
-      height: 135px;
+      aspect-ratio: 4 / 3;
+      min-height: 220px;
       object-fit: cover;
+      object-position: top center;
       border-radius: 10px;
       border: 1px solid #f3c2d6;
       display: block;
+    }
+
+    .recent-2x2-grid .home-project-thumb {
+      height: auto;
     }
 
     .home-project-title {
@@ -492,10 +498,26 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
+.modal-embed-frame {
+  width: 100%;
+  margin-bottom: 18px;
+  border: 1.5px solid #f3c2d6;
+  border-radius: 12px;
+  background: #fff9fa;
+  overflow: hidden;
+}
+
+.modal-embed-frame iframe {
+  display: block;
+  width: 100%;
+  height: min(68vh, 640px);
+  min-height: 360px;
+  border: 0;
+}
   </style>
 </head>
 <body>
-
   <div id="loading-screen" class="loader-overlay">
     <canvas id="logo-scatter-canvas"></canvas>
   </div>
@@ -551,19 +573,26 @@
 
         <div class="profile-actions">
           <div class="social-links">
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=hana.irlandez@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Gmail"
-              class="icon-btn"
-              title="Compose email in Gmail"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-              </svg>
-            </a>
+        <div class="gmail-hover-wrap">
+          <a
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=hana.irlandez@gmail.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Gmail"
+            class="icon-btn"
+            title="Compose email in Gmail"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </a>
+
+          <div class="gmail-slide-panel" aria-label="Email address">
+            <span>hana.irlandez@gmail.com</span>
+            <button type="button" id="copyGmailBtn" class="gmail-copy-btn">Copy</button>
+          </div>
+        </div>
 
             <a href="https://www.facebook.com/hana.irlandez" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="icon-btn" title="Facebook">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -626,8 +655,17 @@
     </section>
     <div class="home-work-modal" id="homeWorkModal" role="dialog" aria-modal="true" aria-labelledby="homeWorkModalTitle">
     <div class="home-work-panel">
-      <div class="home-work-top">
-        <button type="button" class="home-work-back" id="homeWorkBackBtn">&larr; Back</button>
+    <div class="home-work-top">
+        <div class="modal-back-actions">
+          <button type="button" class="home-work-back" id="homeWorkBackBtn">&larr; Back</button>
+          <button
+            type="button"
+            class="entry-share-btn"
+            id="homeWorkShareBtn"
+            aria-label="Share entry"
+            title="Copy direct link"
+          ></button>
+        </div>
         <span class="home-work-meta" id="homeWorkModalMeta"></span>
       </div>
       <h2 class="home-work-title" id="homeWorkModalTitle"></h2>
@@ -704,40 +742,53 @@
 
     const homeWorkModal = document.getElementById("homeWorkModal");
     const homeWorkBackBtn = document.getElementById("homeWorkBackBtn");
+    const homeWorkShareBtn = document.getElementById("homeWorkShareBtn");
     const homeWorkModalTitle = document.getElementById("homeWorkModalTitle");
     const homeWorkModalMeta = document.getElementById("homeWorkModalMeta");
     const homeWorkModalBody = document.getElementById("homeWorkModalBody");
 
-    function buildProjectCard(entry) {
-      const aboutText = entry.overview || entry.summary || entry.takeaways || "";
-      const thumbHtml = entry.image
-        ? `<img class="home-project-thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.display='none';" />`
-        : "";
-      const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
-        ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
-        : "";
+function buildProjectCard(entry) {
+  const aboutText = entry.overview || entry.summary || entry.takeaways || "";
+  const thumbHtml = entry.image
+    ? `<img class="home-project-thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.display='none';" />`
+    : "";
+  const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
+    ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
+    : "";
 
-      return `
-        <button type="button" class="home-project-card" data-source="project" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
-          <div>
-            <div class="home-project-top">
-              <span class="home-category-pill">${escapeHtml(entry.category || "Project")}</span>
-              <span class="home-card-date">${escapeHtml(entry.date || "")}</span>
-            </div>
-            ${thumbHtml}
-            <h3 class="home-project-title">${escapeHtml(entry.title || "Untitled")}</h3>
-            <p class="home-project-summary">${escapeHtml(entry.summary || "")}</p>
+  return `
+    <div class="home-project-card" role="button" tabindex="0" data-source="project" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+      <div>
+        <div class="home-project-top">
+          <span class="home-category-pill">${escapeHtml(entry.category || "Project")}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="home-card-date">${escapeHtml(entry.date || "")}</span>
+            <button
+              type="button"
+              class="entry-share-btn"
+              aria-label="Share ${escapeHtml(entry.title || "project")}"
+              title="Copy direct link"
+              data-share-id="${escapeHtml(entry.id)}"
+              data-share-source="project"
+              data-share-page="project.html"
+              data-share-title="${escapeHtml(entry.title || "")}"
+            ></button>
           </div>
-          ${toolsHtml}
-          <div class="home-hover-overlay" aria-hidden="true">
-            <span class="home-hover-badge">${escapeHtml(entry.category || "Project")}</span>
-            <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
-            <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
-            ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
-          </div>
-        </button>
-      `;
-    }
+        </div>
+        ${thumbHtml}
+        <h3 class="home-project-title">${escapeHtml(entry.title || "Untitled")}</h3>
+        <p class="home-project-summary">${escapeHtml(entry.summary || "")}</p>
+      </div>
+      ${toolsHtml}
+      <div class="home-hover-overlay" aria-hidden="true">
+        <span class="home-hover-badge">${escapeHtml(entry.category || "Project")}</span>
+        <div class="home-hover-title">${escapeHtml(entry.title || "Untitled")}</div>
+        <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
+        ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
+      </div>
+    </div>
+  `;
+}
 
     function buildOtherCard(entry) {
       const isVisual = entry.category === "Art Works" || entry.category === "Graphic Design";
@@ -750,7 +801,17 @@
         : `<div class="home-other-text-surface"><span class="home-other-text-date">${escapeHtml(entry.date || "")}</span></div>`;
 
       return `
-        <button type="button" class="home-other-card" data-source="other" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+        <div class="home-other-card" role="button" tabindex="0" data-source="other" data-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.title)}, ${escapeHtml(entry.date)}">
+          <button
+            type="button"
+            class="entry-share-btn"
+            aria-label="Share ${escapeHtml(entry.title || "entry")}"
+            title="Copy direct link"
+            data-share-id="${escapeHtml(entry.id)}"
+            data-share-source="other"
+            data-share-page="others.html"
+            data-share-title="${escapeHtml(entry.title || "")}"
+          ></button>
           <span class="home-other-corner-badge">${escapeHtml(entry.category || "Others")}</span>
           ${surfaceHtml}
           <div class="home-hover-overlay" aria-hidden="true">
@@ -759,7 +820,7 @@
             <div class="home-hover-meta">${escapeHtml(entry.date || "")}</div>
             ${aboutText ? `<p class="home-hover-desc">${escapeHtml(aboutText)}</p>` : ""}
           </div>
-        </button>
+        </div>
       `;
     }
 
@@ -811,18 +872,28 @@
       homeWorkModalMeta.textContent = `${entry.category || ""} · ${entry.date || ""}`;
 
       if (source === "project") {
-        const imgHtml = entry.image
-          ? `<img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" onerror="this.style.display='none';" />`
-          : "";
         const toolsHtml = Array.isArray(entry.tools) && entry.tools.length
           ? `<div class="home-project-tools">${entry.tools.map((t) => `<span class="home-tool-chip">${escapeHtml(t)}</span>`).join("")}</div>`
           : `<span></span>`;
         const linkHtml = entry.link
           ? `<a class="home-work-link" href="${escapeHtml(entry.link)}" target="_blank" rel="noopener noreferrer">View Project &rarr;</a>`
           : "";
+        const mediaHtml = entry.embed
+          ? `
+            <div class="modal-embed-frame">
+              <iframe
+                src="${escapeHtml(entry.embed)}"
+                title="${escapeHtml(entry.title)}"
+                loading="lazy"
+              ></iframe>
+            </div>
+          `
+          : (entry.image
+            ? `<img class="home-work-img" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.title)}" onerror="this.style.display='none';" />`
+            : "");
 
         homeWorkModalBody.innerHTML = `
-          ${imgHtml}
+          ${mediaHtml}
           <div class="home-work-blocks">
             <div class="home-work-block">
               <h3>Overview &amp; Approach</h3>
@@ -870,14 +941,27 @@
         }
       }
 
+     if (homeWorkShareBtn) {
+        const sharePage = source === "other" ? "others.html" : "project.html";
+        homeWorkShareBtn.dataset.shareId = entry.id;
+        homeWorkShareBtn.dataset.sharePage = sharePage;
+        homeWorkShareBtn.dataset.shareSource = source;
+        homeWorkShareBtn.dataset.shareTitle = entry.title || "";
+        homeWorkShareBtn.setAttribute("aria-label", `Share ${entry.title || "entry"}`);
+        if (window.cxrdlaShare?.iconSvg && !homeWorkShareBtn.innerHTML.trim()) {
+          homeWorkShareBtn.innerHTML = window.cxrdlaShare.iconSvg;
+        }
+      }
+
       homeWorkModal.classList.add("is-open");
       document.body.style.overflow = "hidden";
       homeWorkBackBtn?.focus();
     }
 
-    function closeHomeWorkModal() {
+function closeHomeWorkModal() {
       if (!homeWorkModal) return;
       homeWorkModal.classList.remove("is-open");
+      if (homeWorkModalBody) homeWorkModalBody.innerHTML = "";
       document.body.style.overflow = "";
     }
 
@@ -903,6 +987,12 @@
       container.innerHTML = topFour.map(cardBuilder).join("");
       container.querySelectorAll("[data-id]").forEach((el) => {
         el.addEventListener("click", () => openHomeWorkModal(el.dataset.source, el.dataset.id));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHomeWorkModal(el.dataset.source, el.dataset.id);
+          }
+        });
       });
     }
 
@@ -911,5 +1001,32 @@
   </script>
 
   <script src="script.js"></script>
+<script src="script.js"></script>
+  <script>
+    // Emergency-only guard: never cuts off your scatter loader during normal load,
+    // only clears a stuck overlay if bfcache restores or script.js never finishes.
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      var loader = document.getElementById("loading-screen");
+      var veil = document.getElementById("veil-snap");
+      if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+      if (loader && typeof window.dismissLoadingScreen === "function") {
+        window.dismissLoadingScreen();
+      }
+    });
+
+    window.setTimeout(function () {
+      var loader = document.getElementById("loading-screen");
+      var veil = document.getElementById("veil-snap");
+      if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+      if (loader && getComputedStyle(loader).opacity !== "0") {
+        loader.style.opacity = "0";
+        loader.style.pointerEvents = "none";
+        window.setTimeout(function () {
+          loader.style.display = "none";
+        }, 350);
+      }
+    }, 8000);
+  </script>
 </body>
 </html>

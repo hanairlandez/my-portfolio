@@ -509,8 +509,17 @@
 
   <div class="others-modal" id="othersModal" role="dialog" aria-modal="true" aria-labelledby="othersModalTitle">
     <div class="others-modal-panel">
-      <div class="others-modal-top">
-        <button type="button" class="others-back-btn" id="othersBackBtn">&larr; Back</button>
+<div class="others-modal-top">
+        <div class="modal-back-actions">
+          <button type="button" class="others-back-btn" id="othersBackBtn">&larr; Back</button>
+          <button
+            type="button"
+            class="entry-share-btn"
+            id="othersModalShareBtn"
+            aria-label="Share entry"
+            title="Copy direct link"
+          ></button>
+        </div>
         <span class="others-modal-meta" id="othersModalMeta"></span>
       </div>
       <h2 class="others-modal-title" id="othersModalTitle"></h2>
@@ -525,6 +534,7 @@
     const othersFilterBtns = document.querySelectorAll(".others-filter-btn");
     const othersModal = document.getElementById("othersModal");
     const othersBackBtn = document.getElementById("othersBackBtn");
+    const othersModalShareBtn = document.getElementById("othersModalShareBtn");
     const othersModalTitle = document.getElementById("othersModalTitle");
     const othersModalMeta = document.getElementById("othersModalMeta");
     const othersModalRating = document.getElementById("othersModalRating");
@@ -641,6 +651,15 @@
               <span class="others-hover-badge">${entry.category}</span>
               <div class="others-work-title">${entry.title}</div>
               <div class="others-work-date">${entry.date}</div>
+              <button
+                  type="button"
+                  class="entry-share-btn"
+                  aria-label="Share ${entry.title}"
+                  title="Copy direct link"
+                  data-share-id="${entry.id}"
+                  data-share-page="others.html"
+                  data-share-title="${entry.title}"
+                ></button>
             </div>
           </article>
         `;
@@ -899,6 +918,16 @@
       }
 
       attachImageZoom(othersModalBody, 2.4);
+
+      if (othersModalShareBtn) {
+        othersModalShareBtn.dataset.shareId = entry.id;
+        othersModalShareBtn.dataset.sharePage = "others.html";
+        othersModalShareBtn.dataset.shareTitle = entry.title || "";
+        othersModalShareBtn.setAttribute("aria-label", `Share ${entry.title || "entry"}`);
+        if (window.cxrdlaShare?.iconSvg && !othersModalShareBtn.innerHTML.trim()) {
+          othersModalShareBtn.innerHTML = window.cxrdlaShare.iconSvg;
+        }
+      }
 
       othersModal.classList.add("is-open");
       document.body.style.overflow = "hidden";

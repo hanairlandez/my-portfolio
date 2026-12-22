@@ -24,16 +24,17 @@ const projectEntries = [
     takeaways: "takeaways",
     link: ""
   },
-  {
+{
     id: "dv-1",
     category: "Data Visualization",
-    title: "Data Storytelling Visual",
-    date: "2025",
-    image: "",
-    tools: ["Data Viz", "Charting"],
-    summary: "summary",
-    overview: "overview",
-    takeaways: "takeaways",
+    title: "Why Start Stat?",
+    date: "December 21, 2026",
+    image: "projects/dv/why_start_stat/wss_dv.png",
+    embed: "projects/dv/why_start_stat/why_start_stat_sankey.html",
+    tools: ["Python", "Plotly", "Google Colab"],
+    summary: "Interactive 3-node Sankey diagram mapping 56 UP Diliman BS Statistics freshmen from motivation to journey to planned career path.",
+    overview: "Built with pandas and plotly.graph_objects from 56 survey responses, keeping category flows readable inside an inline viewer.",
+    takeaways: "Most respondents entered out of math/data interest or career prospects, with Actuarial Science, Data Science, and Finance leading planned paths.",
     link: ""
   },
   {

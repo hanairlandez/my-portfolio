@@ -912,6 +912,104 @@ const sections = document.querySelectorAll(".searchable");
   });
 })();
 
+(() => {
+  const SHARE_ICON_SVG = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+    </svg>
+  `;
+
+  function showShareToast(message = "Direct link copied!") {
+    let toast = document.getElementById("shareToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "shareToast";
+      toast.className = "share-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove("is-visible"), 2000);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const temp = document.createElement("input");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+      return true;
+    }
+  }
+
+  window.cxrdlaShare = {
+    iconSvg: SHARE_ICON_SVG,
+    toast: showShareToast,
+    async shareEntry(pageFile, id, title = "") {
+      const url = new URL(`${pageFile}#${encodeURIComponent(id)}`, window.location.href).href;
+      await copyText(url);
+      showShareToast("Direct link copied!");
+      if (navigator.share && window.matchMedia("(hover: none)").matches) {
+        navigator.share({ title: title || document.title, url }).catch(() => {});
+      }
+    }
+  };
+
+  // Inject share icon markup into any pre-rendered buttons that are empty
+  document.querySelectorAll(".entry-share-btn:empty").forEach((btn) => {
+    btn.innerHTML = SHARE_ICON_SVG;
+  });
+
+  // Delegate clicks on any entry share button across index, project, and others
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".entry-share-btn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const id = btn.dataset.shareId || btn.closest("[data-id]")?.dataset.id;
+    if (!id) return;
+
+    const source = btn.dataset.shareSource || btn.closest("[data-source]")?.dataset.source;
+    const pageFile =
+      btn.dataset.sharePage ||
+      (source === "other"
+        ? "others.html"
+        : source === "project"
+          ? "project.html"
+          : window.location.pathname.includes("others")
+            ? "others.html"
+            : "project.html");
+
+    const title = btn.dataset.shareTitle || "";
+    window.cxrdlaShare.shareEntry(pageFile, id, title);
+  });
+
+  // Gmail slide-out Copy button (index.html)
+  const copyGmailBtn = document.getElementById("copyGmailBtn");
+  if (copyGmailBtn) {
+    copyGmailBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await copyText("hana.irlandez@gmail.com");
+      showShareToast("Copied hana.irlandez@gmail.com!");
+    });
+  }
+})();
+
+
 
 
 // Highlight active folder tab on click
@@ -1005,9 +1103,22 @@ document.addEventListener("mousemove", (e) => {
 });
 
 (() => {
-  const hoverBlocks = document.querySelectorAll(".cv-block, .about-split");
-  if (!hoverBlocks.length) return;
+function hydrateShareButtons(root = document) {
+    root.querySelectorAll(".entry-share-btn:empty").forEach((btn) => {
+      btn.innerHTML = SHARE_ICON_SVG;
+    });
+  }
 
+  hydrateShareButtons();
+  new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      m.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) hydrateShareButtons(node);
+      });
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+
+  const hoverBlocks = document.querySelectorAll(".cv-block");
   hoverBlocks.forEach((block) => {
     block.addEventListener("mouseenter", () => {
       document.body.classList.add("about-block-hover");
