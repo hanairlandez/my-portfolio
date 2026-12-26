@@ -22,6 +22,13 @@ const othersEntries = [
     date: "December 7, 2026",
     image: "others/images/hiraeth.jpg"
   },
+    {
+    id: "art-works-2",
+    category: "Art Works",
+    title: "Self Portrait <3",
+    date: "December 27, 2026",
+    image: "others/images/self.png"
+  },
   {
     id: "graphic-design-3",
     category: "Graphic Design",
